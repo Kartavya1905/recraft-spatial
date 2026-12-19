@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #f5f3ee;
+  --color-card: #ffffff;
+  --color-ink: #1d211c;
+  --color-muted: #646a60;
+  --color-line: #e3dfd5;
+  --color-leaf: #2f6b4f;
+  --color-leaf-dark: #224f3a;
+  --color-leaf-soft: #e4efe8;
+  --color-amber: #9a5b0b;
+  --color-amber-soft: #fbf0dc;
+  --color-danger: #a8261b;
+  --color-danger-soft: #fbe7e4;
+  --color-sky-soft: #e8f0f6;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 2px;
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-card;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-leaf text-white hover:bg-leaf-dark;
+}
+
+@utility btn-secondary {
+  @apply btn border border-line bg-card text-ink hover:bg-paper;
+}
+
+@utility btn-ghost {
+  @apply btn text-muted hover:bg-paper hover:text-ink;
+}
+
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+
+@utility label {
+  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-muted;
+}
+
+@utility input {
+  @apply w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-leaf focus:outline-none;
+}
+
+@utility eyebrow {
+  @apply text-xs font-semibold uppercase tracking-[0.14em] text-leaf;
+}

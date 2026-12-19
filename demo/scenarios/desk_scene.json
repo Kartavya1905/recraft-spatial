@@ -1,0 +1,32 @@
+{
+  "scenario_id": "desk_scene",
+  "title": "Demo inventory: mixed household waste",
+  "note": "A fixed sample inventory written for demos and tests. It is NOT output of the vision model and has no photo.",
+  "image": null,
+  "context": {
+    "goal": "organize_desk",
+    "tools": ["scissors", "ruler", "pencil"],
+    "supplies": ["glue", "tape"],
+    "jurisdiction_id": "nyc",
+    "surfaces": [
+      {"surface_id": "desk", "name": "Study desk corner", "surface_type": "desk", "available_width_cm": 40,
+       "available_depth_cm": 25, "available_height_cm": 35, "clearance_cm": 1, "measurement_source": "user_confirmed"},
+      {"surface_id": "shelf", "name": "Bookshelf gap", "surface_type": "shelf", "available_width_cm": 26,
+       "available_depth_cm": 24, "available_height_cm": 30, "clearance_cm": 1, "measurement_source": "user_confirmed"}
+    ]
+  },
+  "items": [
+    {"label": "plastic_bottle", "quantity": 2, "dimensions_cm": {"shape": "cylinder", "diameter": 6.5, "height": 22},
+     "condition": "clean", "provenance": {"label": "user_confirmed", "material": "user_confirmed", "dimensions": "user_confirmed", "condition": "user_confirmed", "quantity": "user_confirmed"}},
+    {"label": "cardboard_box", "quantity": 1, "dimensions_cm": {"shape": "box", "width": 40, "depth": 30, "height": 20},
+     "condition": "clean", "provenance": {"label": "user_confirmed", "material": "user_confirmed", "dimensions": "user_confirmed", "condition": "user_confirmed", "quantity": "user_confirmed"}},
+    {"label": "metal_can", "quantity": 2, "dimensions_cm": {"shape": "cylinder", "diameter": 7.5, "height": 11},
+     "condition": "clean", "condition_flags": ["smooth_edges", "previously_food"],
+     "provenance": {"label": "user_confirmed", "material": "user_confirmed", "dimensions": "user_confirmed", "condition": "user_confirmed", "quantity": "user_confirmed"}},
+    {"label": "glass_jar", "quantity": 1, "dimensions_cm": {"shape": "cylinder", "diameter": 8, "height": 12},
+     "condition": "clean", "condition_flags": ["previously_food"],
+     "provenance": {"label": "user_confirmed", "material": "user_confirmed", "dimensions": "user_confirmed", "condition": "user_confirmed", "quantity": "user_confirmed"}},
+    {"label": "battery", "display_name": "Lithium battery", "quantity": 1, "condition": "unknown",
+     "provenance": {"label": "user_confirmed", "material": "user_confirmed", "quantity": "user_confirmed"}}
+  ]
+}

@@ -1,0 +1,6 @@
+# Open-vocabulary detector (OWLv2, Apache-2.0). Install torch for your platform first:
+#   CPU:  pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   CUDA: pip install torch --index-url https://download.pytorch.org/whl/cu128
+-r requirements.txt
+transformers==5.27.1
+scipy==1.18.1

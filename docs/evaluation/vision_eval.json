@@ -1,0 +1,449 @@
+{
+  "generated_on": "2026-12-19",
+  "model": "google/owlv2-base-patch16-ensemble",
+  "task": "open-vocabulary object detection (zero-shot, no fine-tuning)",
+  "dataset": {
+    "name": "TACO (Trash Annotations in Context), seeded subset",
+    "source": "https://github.com/pedropro/TACO",
+    "annotation_license": "MIT (annotations); images belong to their Flickr authors and are not redistributed",
+    "images_evaluated": 150,
+    "images_skipped": {
+      "no_thumbnail_url": 49,
+      "download_failed": 0,
+      "orientation_mismatch": 0
+    },
+    "seed": 7,
+    "image_ids": [
+      4,
+      1080,
+      194,
+      1490,
+      689,
+      1317,
+      9,
+      1271,
+      1333,
+      1475,
+      1283,
+      1077,
+      800,
+      1400,
+      1061,
+      1313,
+      1171,
+      1102,
+      1248,
+      1094,
+      1187,
+      1493,
+      1339,
+      875,
+      1151,
+      115,
+      1321,
+      843,
+      1397,
+      1327,
+      1470,
+      1148,
+      1165,
+      1394,
+      16,
+      1246,
+      205,
+      126,
+      32,
+      780,
+      21,
+      213,
+      947,
+      45,
+      1389,
+      841,
+      201,
+      1139,
+      840,
+      1252,
+      6,
+      40,
+      1338,
+      1269,
+      857,
+      52,
+      1104,
+      22,
+      727,
+      853,
+      1092,
+      705,
+      755,
+      704,
+      7,
+      1222,
+      993,
+      116,
+      27,
+      804,
+      1008,
+      1172,
+      1130,
+      1332,
+      209,
+      1376,
+      1107,
+      1103,
+      1416,
+      68,
+      1311,
+      850,
+      1033,
+      1233,
+      1272,
+      797,
+      1407,
+      805,
+      1029,
+      2,
+      1312,
+      707,
+      1355,
+      1216,
+      964,
+      48,
+      1184,
+      1003,
+      839,
+      761,
+      1323,
+      103,
+      837,
+      1118,
+      1224,
+      1147,
+      1242,
+      719,
+      717,
+      1257,
+      808,
+      1153,
+      1348,
+      860,
+      872,
+      19,
+      1182,
+      1399,
+      1020,
+      963,
+      807,
+      88,
+      775,
+      758,
+      1319,
+      24,
+      1132,
+      1106,
+      1478,
+      1479,
+      789,
+      1384,
+      35,
+      1045,
+      1025,
+      1162,
+      89,
+      1345,
+      1211,
+      1315,
+      72,
+      30,
+      18,
+      1129,
+      1044,
+      1082,
+      1002,
+      1236,
+      132,
+      1152
+    ],
+    "image_resolution": "TACO 640px thumbnails",
+    "category_mapping": {
+      "Clear plastic bottle": "plastic_bottle",
+      "Other plastic bottle": "plastic_bottle",
+      "Drink can": "metal_can",
+      "Food Can": "metal_can",
+      "Aerosol": "aerosol_can",
+      "Glass bottle": "glass_bottle",
+      "Glass jar": "glass_jar",
+      "Corrugated carton": "cardboard_box",
+      "Pizza box": "cardboard_box",
+      "Egg carton": "egg_carton",
+      "Toilet tube": "paper_tube",
+      "Battery": "battery",
+      "Broken glass": "broken_glass",
+      "Food waste": "food_waste",
+      "Single-use carrier bag": "plastic_bag",
+      "Polypropylene bag": "plastic_bag",
+      "Garbage bag": "plastic_bag",
+      "Other plastic container": "plastic_container",
+      "Tupperware": "plastic_container",
+      "Spread tub": "plastic_container",
+      "Disposable food container": "plastic_container",
+      "Normal paper": "paper",
+      "Magazine paper": "paper"
+    },
+    "note": "Outdoor litter photos: crushed, dirty, partially occluded objects. Harder than the app's intended input (clean household items laid out on a table)."
+  },
+  "protocol": {
+    "iou_threshold": 0.5,
+    "class_aware": true,
+    "ignore_unmapped_objects": true,
+    "ap_interpolation": "all-point",
+    "ap_min_score": 0.05,
+    "operating_threshold": 0.2,
+    "max_detections_per_image": 20
+  },
+  "metrics": {
+    "mAP@0.5": 0.302,
+    "AP@0.5_per_class": {
+      "aerosol_can": {
+        "ap": 1.0,
+        "gt_objects": 5
+      },
+      "broken_glass": {
+        "ap": 0.002,
+        "gt_objects": 51
+      },
+      "cardboard_box": {
+        "ap": 0.366,
+        "gt_objects": 15
+      },
+      "egg_carton": {
+        "ap": 0.0,
+        "gt_objects": 3
+      },
+      "food_waste": {
+        "ap": 0.155,
+        "gt_objects": 4
+      },
+      "glass_bottle": {
+        "ap": 0.029,
+        "gt_objects": 34
+      },
+      "glass_jar": {
+        "ap": 0.667,
+        "gt_objects": 3
+      },
+      "metal_can": {
+        "ap": 0.556,
+        "gt_objects": 61
+      },
+      "paper": {
+        "ap": 0.163,
+        "gt_objects": 22
+      },
+      "paper_tube": {
+        "ap": 0.0,
+        "gt_objects": 1
+      },
+      "plastic_bag": {
+        "ap": 0.381,
+        "gt_objects": 14
+      },
+      "plastic_bottle": {
+        "ap": 0.604,
+        "gt_objects": 75
+      },
+      "plastic_container": {
+        "ap": 0.0,
+        "gt_objects": 15
+      }
+    },
+    "at_operating_threshold": {
+      "precision": 0.398,
+      "recall": 0.399,
+      "tp": 121,
+      "fp": 183,
+      "fn": 182,
+      "class_agnostic_recall": 0.617,
+      "per_class": {
+        "aerosol_can": {
+          "precision": 0.333,
+          "recall": 1.0,
+          "gt_objects": 5
+        },
+        "broken_glass": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "gt_objects": 51
+        },
+        "cardboard_box": {
+          "precision": 0.4,
+          "recall": 0.4,
+          "gt_objects": 15
+        },
+        "chemical_container": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "gt_objects": 0
+        },
+        "egg_carton": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "gt_objects": 3
+        },
+        "electronic_device": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "gt_objects": 0
+        },
+        "food_waste": {
+          "precision": 0.333,
+          "recall": 0.25,
+          "gt_objects": 4
+        },
+        "glass_bottle": {
+          "precision": 0.333,
+          "recall": 0.029,
+          "gt_objects": 34
+        },
+        "glass_jar": {
+          "precision": 0.667,
+          "recall": 0.667,
+          "gt_objects": 3
+        },
+        "medical_item": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "gt_objects": 0
+        },
+        "metal_can": {
+          "precision": 0.536,
+          "recall": 0.607,
+          "gt_objects": 61
+        },
+        "paper": {
+          "precision": 0.308,
+          "recall": 0.182,
+          "gt_objects": 22
+        },
+        "paper_tube": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "gt_objects": 1
+        },
+        "plastic_bag": {
+          "precision": 0.314,
+          "recall": 0.786,
+          "gt_objects": 14
+        },
+        "plastic_bottle": {
+          "precision": 0.535,
+          "recall": 0.72,
+          "gt_objects": 75
+        },
+        "plastic_container": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "gt_objects": 15
+        },
+        "textile": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "gt_objects": 0
+        }
+      }
+    },
+    "ground_truth_objects": 303,
+    "confusion_true_to_predicted": {
+      "aerosol_can": {
+        "aerosol_can": 5
+      },
+      "broken_glass": {
+        "(missed)": 51
+      },
+      "cardboard_box": {
+        "(missed)": 9,
+        "cardboard_box": 6
+      },
+      "egg_carton": {
+        "plastic_bag": 2,
+        "(missed)": 1
+      },
+      "food_waste": {
+        "(missed)": 3,
+        "food_waste": 1
+      },
+      "glass_bottle": {
+        "plastic_bottle": 17,
+        "(missed)": 9,
+        "metal_can": 2,
+        "paper_tube": 2,
+        "aerosol_can": 2,
+        "medical_item": 1,
+        "glass_bottle": 1
+      },
+      "glass_jar": {
+        "glass_jar": 2,
+        "metal_can": 1
+      },
+      "metal_can": {
+        "metal_can": 37,
+        "(missed)": 11,
+        "plastic_bottle": 4,
+        "plastic_bag": 4,
+        "aerosol_can": 3,
+        "glass_jar": 1,
+        "paper_tube": 1
+      },
+      "paper": {
+        "(missed)": 14,
+        "paper": 4,
+        "plastic_bag": 4
+      },
+      "paper_tube": {
+        "(missed)": 1
+      },
+      "plastic_bag": {
+        "plastic_bag": 11,
+        "(missed)": 3
+      },
+      "plastic_bottle": {
+        "plastic_bottle": 54,
+        "(missed)": 11,
+        "metal_can": 5,
+        "aerosol_can": 2,
+        "chemical_container": 1,
+        "medical_item": 1,
+        "paper_tube": 1
+      },
+      "plastic_container": {
+        "plastic_bag": 4,
+        "(missed)": 3,
+        "broken_glass": 3,
+        "metal_can": 2,
+        "paper_tube": 2,
+        "egg_carton": 1
+      }
+    },
+    "at_operating_threshold_excluding_broken_glass": {
+      "precision": 0.405,
+      "recall": 0.48,
+      "gt_objects": 252,
+      "why": "TACO annotates every glass shard separately; shards are tiny fragments and dominate the class counts. ReCraft never reuses broken glass (the safety gate blocks it)."
+    }
+  },
+  "latency": {
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "model_load_and_first_call_s": 15.14,
+    "warm_mean_s": 0.404,
+    "warm_max_s": 0.66,
+    "cpu_only": {
+      "images": 5,
+      "mean_s": 8.46,
+      "max_s": 8.96,
+      "threads": 5
+    }
+  }
+}

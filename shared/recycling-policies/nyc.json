@@ -1,0 +1,152 @@
+{
+  "jurisdiction_id": "nyc",
+  "name": "New York City, NY",
+  "authority": "NYC Department of Sanitation (DSNY)",
+  "authority_contact": "https://www.nyc.gov/site/dsny/collection/get-rid-of.page",
+  "verified_on": "2026-12-19",
+  "rules": [
+    {
+      "rule_id": "nyc-mgpc-metal",
+      "material": "metal",
+      "labels": ["metal_can"],
+      "stream": "recycling",
+      "stream_label": "Metal, glass, plastic & cartons recycling",
+      "preparation": "Empty and rinse. Recycle in a labeled bin with a secure lid or a clear plastic bag.",
+      "exceptions": ["Remove and trash cables, wires and cords from mostly-metal items."],
+      "source_title": "DSNY - Metal, Glass, Plastic, and Cartons",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/metal-glass-plastic-cartons.page"
+    },
+    {
+      "rule_id": "nyc-mgpc-aerosol",
+      "material": "metal",
+      "labels": ["aerosol_can"],
+      "stream": "recycling",
+      "stream_label": "Metal, glass, plastic & cartons recycling (empty aerosol cans only)",
+      "preparation": "Only EMPTY aerosol cans are accepted with metal recycling. Never puncture or heat.",
+      "exceptions": ["Cans that still contain product or are labeled hazardous/flammable must be disposed of separately."],
+      "source_title": "DSNY - Metal, Glass, Plastic, and Cartons",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/metal-glass-plastic-cartons.page"
+    },
+    {
+      "rule_id": "nyc-mgpc-glass",
+      "material": "glass",
+      "labels": ["glass_jar", "glass_bottle"],
+      "stream": "recycling",
+      "stream_label": "Metal, glass, plastic & cartons recycling",
+      "preparation": "Glass bottles and jars only. Empty and rinse.",
+      "exceptions": ["Drinking glasses, eyeglasses, glass furniture, mirrors, windows and light bulbs are NOT recyclable - set out with trash."],
+      "source_title": "DSNY - Metal, Glass, Plastic, and Cartons",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/metal-glass-plastic-cartons.page"
+    },
+    {
+      "rule_id": "nyc-broken-glass",
+      "material": "glass",
+      "labels": ["broken_glass"],
+      "stream": "trash",
+      "stream_label": "Trash (double-bagged)",
+      "preparation": "Double-bag broken glass and tape up large glass items to avoid injury when being handled.",
+      "exceptions": [],
+      "source_title": "DSNY - Metal, Glass, Plastic, and Cartons",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/metal-glass-plastic-cartons.page"
+    },
+    {
+      "rule_id": "nyc-mgpc-rigid-plastic",
+      "material": "plastic",
+      "labels": ["plastic_bottle", "plastic_container", "chemical_container"],
+      "stream": "recycling",
+      "stream_label": "Metal, glass, plastic & cartons recycling",
+      "preparation": "Rigid plastics are accepted regardless of the recycling number. Empty and rinse.",
+      "exceptions": ["Containers still holding product labeled hazardous must be disposed of separately."],
+      "source_title": "DSNY - Metal, Glass, Plastic, and Cartons",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/metal-glass-plastic-cartons.page"
+    },
+    {
+      "rule_id": "nyc-soft-plastic",
+      "material": "plastic",
+      "labels": ["plastic_bag"],
+      "stream": "trash",
+      "stream_label": "Trash",
+      "preparation": "Soft plastics (plastic bags, bubble wrap, wrappers) are not recyclable curbside.",
+      "exceptions": [],
+      "source_title": "DSNY - Metal, Glass, Plastic, and Cartons",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/metal-glass-plastic-cartons.page"
+    },
+    {
+      "rule_id": "nyc-paper-cardboard",
+      "material": "cardboard",
+      "labels": ["cardboard_box", "paper_tube", "egg_carton"],
+      "stream": "recycling",
+      "stream_label": "Mixed paper & cardboard recycling",
+      "preparation": "Flatten and bundle corrugated cardboard with twine and set out next to bins or bags.",
+      "exceptions": ["Do not use cardboard boxes as bins.", "Beverage and liquid-food cartons go with metal, glass and plastic, not paper."],
+      "source_title": "DSNY - Mixed Paper and Cardboard",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/mixed-paper-cardboard.page"
+    },
+    {
+      "rule_id": "nyc-mixed-paper",
+      "material": "paper",
+      "labels": ["paper"],
+      "stream": "recycling",
+      "stream_label": "Mixed paper & cardboard recycling",
+      "preparation": "Newspapers, magazines, white and colored paper, envelopes. Staples are OK.",
+      "exceptions": ["Soft tissues, napkins, paper towels, wax and parchment paper go in trash or compost."],
+      "source_title": "DSNY - Mixed Paper and Cardboard",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/mixed-paper-cardboard.page"
+    },
+    {
+      "rule_id": "nyc-compost",
+      "material": "organic",
+      "labels": ["food_waste"],
+      "stream": "compost",
+      "stream_label": "Curbside composting (mandatory)",
+      "preparation": "Food scraps and food-soiled paper go in a labeled bin with a secure lid or the DSNY brown bin, collected on recycling day.",
+      "exceptions": ["Do not compost wrappers, pet waste, diapers, foam, metal, glass, plastic, cartons, clean paper or cardboard."],
+      "source_title": "DSNY - Curbside Composting",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/residents/curbside-composting.page"
+    },
+    {
+      "rule_id": "nyc-textiles",
+      "material": "textile",
+      "labels": ["textile"],
+      "stream": "donation_drop_off",
+      "stream_label": "Textile drop-off / donation",
+      "preparation": "Clean, dry, odorless and bagged. Bring to a DSNY textile drop-off site, thrift store, retail take-back or textile recycler.",
+      "exceptions": ["Textiles may legally go in trash, but drop-off diverts them from landfill."],
+      "source_title": "DSNY - Clothing, Household Fabrics, and Accessories",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/clothing-household-fabrics-accessories.page"
+    },
+    {
+      "rule_id": "nyc-battery",
+      "material": "battery_electronic",
+      "labels": ["battery"],
+      "stream": "special_drop_off",
+      "stream_label": "Special disposal - battery drop-off",
+      "preparation": "Bag each battery or tape its terminals. Rechargeable, lithium-ion and button batteries must go to a store drop-off, Special Waste Drop-off site or SAFE Disposal event. Only single-use alkaline (AA, AAA, C, D, 9V) may go in trash.",
+      "exceptions": ["It is illegal to put rechargeable or lithium-ion batteries in trash or recycling."],
+      "source_title": "DSNY - Batteries",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/batteries.page"
+    },
+    {
+      "rule_id": "nyc-ewaste",
+      "material": "battery_electronic",
+      "labels": ["electronic_device"],
+      "stream": "special_drop_off",
+      "stream_label": "Special disposal - e-waste drop-off",
+      "preparation": "Covered electronics (phones, computers, TVs and their cords) must go to a retail/non-profit e-waste drop-off, Special Waste Drop-off site, SAFE Disposal event or manufacturer take-back.",
+      "exceptions": ["It is illegal to dispose of covered electronics in trash or recycling."],
+      "source_title": "DSNY - Electronics and E-Waste",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/electronics.page"
+    },
+    {
+      "rule_id": "nyc-medical",
+      "material": "unknown",
+      "labels": ["medical_item"],
+      "stream": "special_drop_off",
+      "stream_label": "Special disposal - medical waste",
+      "preparation": "Medical waste, sharps and containers holding sharps must be disposed of separately, never in trash or recycling bins.",
+      "exceptions": [],
+      "source_title": "DSNY - Metal, Glass, Plastic, and Cartons (separate-disposal list)",
+      "source_url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/metal-glass-plastic-cartons.page"
+    }
+  ]
+}

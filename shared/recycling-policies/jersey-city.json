@@ -1,0 +1,65 @@
+{
+  "jurisdiction_id": "jersey_city",
+  "name": "Jersey City, NJ",
+  "authority": "City of Jersey City, Department of Public Works - Division of Recycling (201-547-4400)",
+  "authority_contact": "https://www.jerseycitynj.gov/cityhall/DPW/recycle",
+  "verified_on": "2026-12-19",
+  "rules": [
+    {
+      "rule_id": "jc-cat1-plastic",
+      "material": "plastic",
+      "labels": ["plastic_bottle", "plastic_container", "chemical_container"],
+      "stream": "recycling",
+      "stream_label": "Category 1 - plastics, glass & cans (blue container)",
+      "preparation": "Only plastics marked 1, 2 or 5 (milk containers, household cleaner, laundry detergent and shampoo bottles). Do not bag recyclables. Curbside 5-7 PM the evening before collection.",
+      "exceptions": ["Check the resin number: plastics other than 1, 2 or 5 are not listed as accepted."],
+      "conditional": "Accepted only if marked 1, 2 or 5",
+      "source_title": "Jersey City DPW - Recycle",
+      "source_url": "https://www.jerseycitynj.gov/cityhall/DPW/recycle"
+    },
+    {
+      "rule_id": "jc-cat1-glass",
+      "material": "glass",
+      "labels": ["glass_jar", "glass_bottle"],
+      "stream": "recycling",
+      "stream_label": "Category 1 - plastics, glass & cans (blue container)",
+      "preparation": "Soda, beer and liquor bottles and food jars. Do not bag recyclables.",
+      "exceptions": [],
+      "source_title": "Jersey City DPW - Recycle",
+      "source_url": "https://www.jerseycitynj.gov/cityhall/DPW/recycle"
+    },
+    {
+      "rule_id": "jc-cat1-cans",
+      "material": "metal",
+      "labels": ["metal_can"],
+      "stream": "recycling",
+      "stream_label": "Category 1 - plastics, glass & cans (blue container)",
+      "preparation": "All cans except paint cans. Do not bag recyclables.",
+      "exceptions": ["Paint cans are excluded (see the city's special recyclables guidance)."],
+      "source_title": "Jersey City DPW - Recycle",
+      "source_url": "https://www.jerseycitynj.gov/cityhall/DPW/recycle"
+    },
+    {
+      "rule_id": "jc-cat2-paper",
+      "material": "paper",
+      "labels": ["paper"],
+      "stream": "recycling",
+      "stream_label": "Category 2 - paper (tied or in blue container)",
+      "preparation": "Newspapers, magazines, junk mail, office paper. Tie together or place in a blue container.",
+      "exceptions": [],
+      "source_title": "Jersey City DPW - Recycle",
+      "source_url": "https://www.jerseycitynj.gov/cityhall/DPW/recycle"
+    },
+    {
+      "rule_id": "jc-cat2-cardboard",
+      "material": "cardboard",
+      "labels": ["cardboard_box", "paper_tube", "egg_carton"],
+      "stream": "recycling",
+      "stream_label": "Category 2 - paper (tied or in blue container)",
+      "preparation": "Cardboard and corrugated boxes, cereal/pasta/detergent boxes. Pizza boxes only if free of melted cheese and oil.",
+      "exceptions": [],
+      "source_title": "Jersey City DPW - Recycle",
+      "source_url": "https://www.jerseycitynj.gov/cityhall/DPW/recycle"
+    }
+  ]
+}

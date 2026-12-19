@@ -1,0 +1,869 @@
+{
+ "desk_organizer": {
+  "spec_version": "1.0",
+  "design_id": "design_31ec6fd2fe",
+  "recipe_type": "desk_organizer",
+  "dimensions_cm": {
+   "width": 36.0,
+   "depth": 10.5,
+   "height": 11.5
+  },
+  "parts": [
+   {
+    "part_id": "part_001",
+    "name": "Tray base",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 35.0,
+     "depth": 9.5,
+     "height": 0.5
+    },
+    "position_cm": [
+     0.0,
+     0.25,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_002",
+    "name": "Tray wall (left)",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 0.5,
+     "depth": 10.5,
+     "height": 3.0
+    },
+    "position_cm": [
+     -17.75,
+     1.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_003",
+    "name": "Tray wall (right)",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 0.5,
+     "depth": 10.5,
+     "height": 3.0
+    },
+    "position_cm": [
+     17.75,
+     1.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_004",
+    "name": "Tray wall (front)",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 35.0,
+     "depth": 0.5,
+     "height": 3.0
+    },
+    "position_cm": [
+     0.0,
+     1.5,
+     5.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_005",
+    "name": "Tray wall (back)",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 35.0,
+     "depth": 0.5,
+     "height": 3.0
+    },
+    "position_cm": [
+     0.0,
+     1.5,
+     -5.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_006",
+    "name": "Cup 1 (Plastic bottle)",
+    "role": "cup",
+    "source_object_id": "obj_001",
+    "source_unit": 0,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 6.5,
+     "height": 10.0
+    },
+    "position_cm": [
+     -12.75,
+     5.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "plastic",
+    "open_top": true
+   },
+   {
+    "part_id": "part_007",
+    "name": "Cup 2 (Plastic bottle)",
+    "role": "cup",
+    "source_object_id": "obj_001",
+    "source_unit": 1,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 6.5,
+     "height": 10.0
+    },
+    "position_cm": [
+     -4.25,
+     5.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "plastic",
+    "open_top": true
+   },
+   {
+    "part_id": "part_008",
+    "name": "Cup 3 (Metal can)",
+    "role": "cup",
+    "source_object_id": "obj_003",
+    "source_unit": 0,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 7.5,
+     "height": 11.0
+    },
+    "position_cm": [
+     4.25,
+     6.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "metal",
+    "open_top": true
+   },
+   {
+    "part_id": "part_009",
+    "name": "Cup 4 (Metal can)",
+    "role": "cup",
+    "source_object_id": "obj_003",
+    "source_unit": 1,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 7.5,
+     "height": 11.0
+    },
+    "position_cm": [
+     12.75,
+     6.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "metal",
+    "open_top": true
+   }
+  ]
+ },
+ "stationery_holder": {
+  "spec_version": "1.0",
+  "design_id": "design_2e2f6cad6a",
+  "recipe_type": "stationery_holder",
+  "dimensions_cm": {
+   "width": 30.1,
+   "depth": 7.5,
+   "height": 14.0
+  },
+  "parts": [
+   {
+    "part_id": "part_001",
+    "name": "Module 1 (Plastic bottle)",
+    "role": "module",
+    "source_object_id": "obj_001",
+    "source_unit": 0,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 6.5,
+     "height": 14.0
+    },
+    "position_cm": [
+     -11.8,
+     7.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "plastic",
+    "open_top": true
+   },
+   {
+    "part_id": "part_002",
+    "name": "Module 2 (Plastic bottle)",
+    "role": "module",
+    "source_object_id": "obj_001",
+    "source_unit": 1,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 6.5,
+     "height": 14.0
+    },
+    "position_cm": [
+     -4.1,
+     7.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "plastic",
+    "open_top": true
+   },
+   {
+    "part_id": "part_003",
+    "name": "Module 3 (Metal can)",
+    "role": "module",
+    "source_object_id": "obj_003",
+    "source_unit": 0,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 7.5,
+     "height": 11.0
+    },
+    "position_cm": [
+     3.6,
+     5.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "metal",
+    "open_top": true
+   },
+   {
+    "part_id": "part_004",
+    "name": "Module 4 (Metal can)",
+    "role": "module",
+    "source_object_id": "obj_003",
+    "source_unit": 1,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 7.5,
+     "height": 11.0
+    },
+    "position_cm": [
+     11.3,
+     5.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "metal",
+    "open_top": true
+   }
+  ]
+ },
+ "jar_storage": {
+  "spec_version": "1.0",
+  "design_id": "design_59084f86a5",
+  "recipe_type": "jar_storage",
+  "dimensions_cm": {
+   "width": 11.0,
+   "depth": 11.0,
+   "height": 12.5
+  },
+  "parts": [
+   {
+    "part_id": "part_001",
+    "name": "Tray base",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 10.0,
+     "depth": 10.0,
+     "height": 0.5
+    },
+    "position_cm": [
+     0.0,
+     0.25,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_002",
+    "name": "Tray wall (left)",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 0.5,
+     "depth": 11.0,
+     "height": 2.0
+    },
+    "position_cm": [
+     -5.25,
+     1.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_003",
+    "name": "Tray wall (right)",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 0.5,
+     "depth": 11.0,
+     "height": 2.0
+    },
+    "position_cm": [
+     5.25,
+     1.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_004",
+    "name": "Tray wall (front)",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 10.0,
+     "depth": 0.5,
+     "height": 2.0
+    },
+    "position_cm": [
+     0.0,
+     1.0,
+     5.25
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_005",
+    "name": "Tray wall (back)",
+    "role": "tray",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 10.0,
+     "depth": 0.5,
+     "height": 2.0
+    },
+    "position_cm": [
+     0.0,
+     1.0,
+     -5.25
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_006",
+    "name": "Jar 1",
+    "role": "jar",
+    "source_object_id": "obj_004",
+    "source_unit": 0,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 8.0,
+     "height": 12.0
+    },
+    "position_cm": [
+     0.0,
+     6.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "glass",
+    "open_top": true
+   }
+  ]
+ },
+ "shelf_insert": {
+  "spec_version": "1.0",
+  "design_id": "design_01a56b3ced",
+  "recipe_type": "shelf_insert",
+  "dimensions_cm": {
+   "width": 40.0,
+   "depth": 15.0,
+   "height": 10.0
+  },
+  "parts": [
+   {
+    "part_id": "part_001",
+    "name": "Base",
+    "role": "panel",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 40.0,
+     "depth": 15.0,
+     "height": 0.5
+    },
+    "position_cm": [
+     0.0,
+     0.25,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_002",
+    "name": "Back wall",
+    "role": "panel",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 40.0,
+     "depth": 0.5,
+     "height": 10.0
+    },
+    "position_cm": [
+     0.0,
+     5.0,
+     -7.25
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_003",
+    "name": "Side wall (left)",
+    "role": "panel",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 0.5,
+     "depth": 14.5,
+     "height": 10.0
+    },
+    "position_cm": [
+     -19.75,
+     5.0,
+     0.25
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_004",
+    "name": "Side wall (right)",
+    "role": "panel",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 0.5,
+     "depth": 14.5,
+     "height": 10.0
+    },
+    "position_cm": [
+     19.75,
+     5.0,
+     0.25
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   },
+   {
+    "part_id": "part_005",
+    "name": "Divider 1",
+    "role": "panel",
+    "source_object_id": "obj_002",
+    "source_unit": 0,
+    "geometry_type": "box",
+    "dimensions_cm": {
+     "width": 0.5,
+     "depth": 14.5,
+     "height": 10.0
+    },
+    "position_cm": [
+     0.0,
+     5.0,
+     0.25
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "cardboard",
+    "open_top": false
+   }
+  ]
+ },
+ "planter": {
+  "spec_version": "1.0",
+  "design_id": "design_c61b32ea4d",
+  "recipe_type": "planter",
+  "dimensions_cm": {
+   "width": 26.0,
+   "depth": 7.5,
+   "height": 18.0
+  },
+  "parts": [
+   {
+    "part_id": "part_001",
+    "name": "Pot 1 (Metal can)",
+    "role": "pot",
+    "source_object_id": "obj_003",
+    "source_unit": 0,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 7.5,
+     "height": 11.0
+    },
+    "position_cm": [
+     -9.25,
+     5.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "metal",
+    "open_top": true
+   },
+   {
+    "part_id": "part_002",
+    "name": "Soil 1",
+    "role": "soil",
+    "source_object_id": null,
+    "source_unit": null,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 6.9,
+     "height": 9.0
+    },
+    "position_cm": [
+     -9.25,
+     4.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "soil",
+    "open_top": false
+   },
+   {
+    "part_id": "part_003",
+    "name": "Plant 1 (placeholder size)",
+    "role": "plant",
+    "source_object_id": null,
+    "source_unit": null,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 5.25,
+     "height": 8.0
+    },
+    "position_cm": [
+     -9.25,
+     13.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "plant",
+    "open_top": false
+   },
+   {
+    "part_id": "part_004",
+    "name": "Pot 2 (Metal can)",
+    "role": "pot",
+    "source_object_id": "obj_003",
+    "source_unit": 1,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 7.5,
+     "height": 11.0
+    },
+    "position_cm": [
+     0.25,
+     5.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "metal",
+    "open_top": true
+   },
+   {
+    "part_id": "part_005",
+    "name": "Soil 2",
+    "role": "soil",
+    "source_object_id": null,
+    "source_unit": null,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 6.9,
+     "height": 9.0
+    },
+    "position_cm": [
+     0.25,
+     4.5,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "soil",
+    "open_top": false
+   },
+   {
+    "part_id": "part_006",
+    "name": "Plant 2 (placeholder size)",
+    "role": "plant",
+    "source_object_id": null,
+    "source_unit": null,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 5.25,
+     "height": 8.0
+    },
+    "position_cm": [
+     0.25,
+     13.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "plant",
+    "open_top": false
+   },
+   {
+    "part_id": "part_007",
+    "name": "Pot 3 (Plastic bottle)",
+    "role": "pot",
+    "source_object_id": "obj_001",
+    "source_unit": 0,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 6.5,
+     "height": 12.0
+    },
+    "position_cm": [
+     9.75,
+     6.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "plastic",
+    "open_top": true
+   },
+   {
+    "part_id": "part_008",
+    "name": "Soil 3",
+    "role": "soil",
+    "source_object_id": null,
+    "source_unit": null,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 5.9,
+     "height": 10.0
+    },
+    "position_cm": [
+     9.75,
+     5.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "soil",
+    "open_top": false
+   },
+   {
+    "part_id": "part_009",
+    "name": "Plant 3 (placeholder size)",
+    "role": "plant",
+    "source_object_id": null,
+    "source_unit": null,
+    "geometry_type": "cylinder",
+    "dimensions_cm": {
+     "diameter": 4.55,
+     "height": 8.0
+    },
+    "position_cm": [
+     9.75,
+     14.0,
+     0.0
+    ],
+    "rotation_deg": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "material": "plant",
+    "open_top": false
+   }
+  ]
+ }
+}
