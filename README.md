@@ -1,6 +1,6 @@
 # ReCraft Spatial: From Waste to Reality
 
-Turn household waste into buildable products that fit your actual room. Take a photo, and an open-vocabulary detector (OWLv2) finds the items. You confirm each item, then a deterministic safety gate checks it. The Circular Design Compiler builds only what your exact materials allow, with an allocation table. A parametric 3D model, sized in real centimetres, is checked against the surfaces you measured. If it doesn't fit, it is **redesigned, never shrunk**. You can place it with camera AR, or use a labelled 3D room preview where AR isn't available. Every leftover then gets an end state, using official NYC / Jersey City rules with source links.
+Turn household waste into buildable products and decorations that fit your actual room. Take a photo, and an open-vocabulary detector (OWLv2) finds the items; objects of the same type are grouped into one card with a count you can change, and a batch with a different size can be split off. You confirm each item, then a deterministic safety gate checks it. Then capture your room: a **guided 360° AR scan** (WebXR plane detection) measures walls, tables and shelves, or a camera 360° capture / tape measure works on any device. ReCraft picks the best decorations your materials allow (bottle vase sets, a hanging bottle wall garden, jar lanterns, planters, storage, with paint or twine finishes) and **recommends the spot in your room where each one looks and works best** (eye-level walls, balanced proportions, glass away from edges), then places it there in AR. The Circular Design Compiler builds only what your exact materials allow, with an allocation table. A parametric 3D model, sized in real centimetres, is checked against the surfaces you measured. If it doesn't fit, it is **redesigned, never shrunk**. You can place it with camera AR, or use a labelled 3D room preview where AR isn't available. Every leftover then gets an end state, using official NYC / Jersey City rules with source links.
 
 Built for **Arbiter Hacks V1, Theme Track: Rethinking Waste**.
 
@@ -9,10 +9,10 @@ Built for **Arbiter Hacks V1, Theme Track: Rethinking Waste**.
 ![Designs](docs/screenshots/04-designs-3d.png)
 
 ## Measured results (see [docs/EVALUATION.md](docs/EVALUATION.md))
-- 25/25 design scenarios, 62/62 designs pass independent validation, 0 safety / quantity / fit violations
+- 25/25 design scenarios, 68/68 designs pass independent validation, 0 safety / quantity / fit violations
 - 4/4 adaptive-redesign cases; 20/20 disposal cases (with honest "Local guidance unavailable" where no rule exists)
 - OWLv2 zero-shot on 150 TACO litter photos: mAP@0.5 0.30; 0.40 s per photo on GPU, 8.5 s on CPU
-- Tests: pytest 48, Vitest 23, Playwright E2E 2 (production build, CSP enforced)
+- Tests: pytest 56, Vitest 31, Playwright E2E 2 (production build, CSP enforced)
 
 ## Run locally
 ```bash
@@ -31,6 +31,6 @@ Set `VISION_ENABLED=false` to run without torch (manual inventory + demo data). 
 [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Evaluation](docs/EVALUATION.md) · [Datasets](docs/DATASETS.md) · [Security](SECURITY.md) · [Deployment](docs/DEPLOYMENT.md) · [Demo script](docs/DEMO.md)
 
 ## Honesty notes
-The demo inventory is hand-written and labelled "Demo data" everywhere it appears. AR on Android Chrome (WebXR via model-viewer) is implemented but **not yet tested on a phone**. iOS Quick Look is untested. Shelf load capacity is not assessed.
+The demo inventory is hand-written and labelled "Demo data" everywhere it appears. The 360° AR room scan and AR auto-placement (WebXR plane detection + hit-test on Android Chrome with ARCore) and model-viewer AR are implemented and unit-tested on desktop, but **not yet tested on a physical phone**. The camera 360° capture keeps frames in the browser and cannot measure distance, so sizes there come from the user. iOS Quick Look is untested. Shelf load capacity is not assessed.
 
 MIT licence. The sample photos are credited in `demo/samples/ATTRIBUTION.md`.

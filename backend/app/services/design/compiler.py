@@ -10,10 +10,10 @@ import hashlib
 from collections import Counter
 from dataclasses import dataclass, field
 
-from app.core.catalog import SUPPLIES, TOOLS
+from app.core.catalog import FINISHES, SUPPLIES, TOOLS
 from app.schemas.design import (
-    AdditionalMaterial, AllocationRow, DesignCandidate, DesignSpec, DimsCM, PartSpec, RedesignAttempt,
-    RedesignResult, Rejection, ScoreBreakdown, SpatialConstraint,
+    MOUNT_SURFACES, AdditionalMaterial, AllocationRow, BuildStep, DesignCandidate, DesignSpec, DimsCM, PartSpec,
+    RedesignAttempt, RedesignResult, Rejection, ScoreBreakdown, SpatialConstraint,
 )
 from app.schemas.inventory import InventoryItem
 from app.services.design.recipes import RECIPES, Built, Infeasible, Recipe, Unit, pools
@@ -54,15 +54,28 @@ def expand_units(inventory: list[InventoryItem]) -> tuple[list[Unit], list[Rejec
 
 # ----------------------------------------------------------------------------- geometry & allocation
 
+def half_extents(p: PartSpec) -> tuple[float, float, float]:
+    """Half sizes (x, y, z) of a part, honouring 90° rotations (e.g. a bottle lying on its side)."""
+    if p.geometry_type == "box":
+        hx, hy, hz = p.dimensions_cm["width"] / 2, p.dimensions_cm["height"] / 2, p.dimensions_cm["depth"] / 2
+    else:
+        hx = hz = p.dimensions_cm["diameter"] / 2
+        hy = p.dimensions_cm["height"] / 2
+    rx, ry, rz = (round(a) % 180 for a in p.rotation_deg)
+    if rx == 90:
+        hy, hz = hz, hy
+    if ry == 90:
+        hx, hz = hz, hx
+    if rz == 90:
+        hx, hy = hy, hx
+    return hx, hy, hz
+
+
 def spec_bbox(parts: list[PartSpec]) -> DimsCM:
     xs, ys, zs = [], [], []
     for p in parts:
         x, y, z = p.position_cm
-        if p.geometry_type == "box":
-            hw, hd, hh = p.dimensions_cm["width"] / 2, p.dimensions_cm["depth"] / 2, p.dimensions_cm["height"] / 2
-        else:
-            hw = hd = p.dimensions_cm["diameter"] / 2
-            hh = p.dimensions_cm["height"] / 2
+        hw, hh, hd = half_extents(p)
         xs += [x - hw, x + hw]
         ys += [y - hh, y + hh]
         zs += [z - hd, z + hd]
@@ -74,11 +87,7 @@ def _extents(parts: list[PartSpec]) -> tuple[float, float, float, float, float]:
     xs, ys, zs = [], [], []
     for p in parts:
         x, y, z = p.position_cm
-        if p.geometry_type == "box":
-            hw, hd = p.dimensions_cm["width"] / 2, p.dimensions_cm["depth"] / 2
-        else:
-            hw = hd = p.dimensions_cm["diameter"] / 2
-        hh = p.dimensions_cm["height"] / 2
+        hw, hh, hd = half_extents(p)
         xs += [x - hw, x + hw]
         ys.append(y - hh)
         zs += [z - hd, z + hd]
@@ -161,12 +170,66 @@ def _assemble(recipe: Recipe, params: dict, built: Built, inventory: list[Invent
         allocation=allocation, consumed_item_ids=sorted({u.item_id for u in built.units}),
         additional_materials=additional, tools_required=built.tools, safety_notes=built.safety_notes,
         steps=built.steps, expected_use=recipe.expected_use, score=ScoreBreakdown(**s, total=total),
-        zero_buy=missing == 0,
+        zero_buy=missing == 0, mount=recipe.mount, finish=str(params.get("finish", "natural")),  # type: ignore[arg-type]
     )
+
+
+FINISH_ROLES = {"cup", "pot", "vase", "lantern", "hanging_pot", "jar", "module"}
+
+
+def apply_finish(built: Built, finish: str) -> Built:
+    """Decorate a built design: paint or twine-wrap its visible containers. Adds a supply and build steps."""
+    if finish == "natural" or finish not in FINISHES:
+        return built
+    spec = FINISHES[finish]
+    targets = [p for p in built.parts if p.role in FINISH_ROLES and p.geometry_type == "cylinder"]
+    if not targets:
+        return built
+    parts = list(built.parts)
+    steps = [s for s in built.steps]
+    last = steps.pop() if steps and steps[-1].text.lower().startswith(("let the glue", "hang each", "fill with")) else None
+    if spec["color"]:
+        color = str(spec["color"])
+        parts = [p.model_copy(update={"material": "paint", "color_hex": color}) if p in targets else p for p in parts]
+        steps.append(BuildStep(n=0, text=f"Paint the outside of each container with 2 thin coats of acrylic "
+                                         f"({str(spec['name']).lower().replace('painted ', '')}); let each coat dry.",
+                               caution="Paint outside surfaces only, in a ventilated room."))
+        note = "Painted pieces are decorative: do not use them for food or drink."
+    else:  # twine wrap: a band over the lower 40% of each container (adds about 3 mm to the diameter)
+        bands = []
+        for p in targets:
+            d, h = p.dimensions_cm["diameter"], p.dimensions_cm["height"]
+            hx, hy, hz = half_extents(p)
+            x, y, z = p.position_cm
+            lying = round(p.rotation_deg[2]) % 180 == 90
+            band_h = round(h * 0.4, 2)
+            pos = (round(x - hx + band_h / 2, 3), y, z) if lying else (x, round(y - hy + band_h / 2, 3), z)
+            bands.append(PartSpec(part_id="tmp", name=f"Twine wrap ({p.name})", role="twine", source_object_id=None,
+                                  geometry_type="cylinder", dimensions_cm={"diameter": round(d + 0.3, 2), "height": band_h},
+                                  position_cm=pos, rotation_deg=p.rotation_deg, material="twine"))
+        parts += bands
+        steps.append(BuildStep(n=0, text="Glue the end of the twine near the base and wrap it tightly up the lower "
+                                         "40% of each container; glue the other end."))
+        note = None
+    if last:
+        steps.append(last)
+    steps = [st.model_copy(update={"n": i + 1}) for i, st in enumerate(steps)]
+    pf_parts = [p.model_copy(update={"part_id": f"part_{i + 1:02d}"}) for i, p in enumerate(parts)]
+    supplies = dict(built.supplies)
+    supply = spec["supply"]
+    if supply:
+        supplies[str(supply)] = f"{spec['name']} finish"
+    if supply == "twine":
+        supplies.setdefault("glue", "Fixes the twine ends")
+    return Built(parts=pf_parts, units=built.units, steps=steps, tools=built.tools, supplies=supplies,
+                 extra_needed=built.extra_needed, safety_notes=built.safety_notes + ([note] if note else []),
+                 name=f"{built.name} · {str(spec['name']).lower()}", description=built.description)
 
 
 def _try(recipe: Recipe, params: dict, unit_pools: dict[str, list[Unit]], ctx: DesignContext):
     built = recipe.build(unit_pools, params)
+    if params.get("finish"):
+        built = apply_finish(built, str(params["finish"]))
     missing_tools = [t for t in built.tools if t not in ctx.tools]
     if missing_tools:
         raise Infeasible("MISSING_TOOL", f"Requires {', '.join(TOOLS.get(t, t) for t in missing_tools)}.")
@@ -182,6 +245,11 @@ def compile_designs(inventory: list[InventoryItem], ctx: DesignContext, constrai
     rejections: list[Rejection] = list(notes)
     for recipe in RECIPES.values():
         if recipe_types and recipe.type not in recipe_types:
+            continue
+        if constraint is not None and constraint.surface_type not in MOUNT_SURFACES[recipe.mount]:
+            rejections.append(Rejection(recipe_type=recipe.type, reason_code="MOUNT_MISMATCH",
+                                        message=f"{recipe.name}: {'hangs on a wall' if recipe.mount == 'wall' else 'stands on a surface'}, "
+                                                f"so it cannot go on {constraint.name} ({constraint.surface_type})."))
             continue
         grid = recipe.param_grid(unit_pools)
         if not grid:
@@ -199,7 +267,8 @@ def compile_designs(inventory: list[InventoryItem], ctx: DesignContext, constrai
                 continue
             fit_c = 0.5
             if constraint is not None:
-                ev = evaluate_fit("probe", spec_bbox(built.parts), constraint, recipe.type)
+                ev = evaluate_fit("probe", spec_bbox(built.parts), constraint, recipe.type,
+                                  allow_rotation=recipe.mount != "wall")
                 if not ev.fits:
                     v = ev.violations[0]
                     reasons[("SPATIAL_FIT", f"Too large for {constraint.name}: {v.dimension} needs "
@@ -223,7 +292,7 @@ def redesign(design: DesignCandidate, inventory: list[InventoryItem], ctx: Desig
              constraint: SpatialConstraint) -> RedesignResult:
     recipe = RECIPES[design.recipe_type]
     original = evaluate_fit(design.design_id, design.spec.dimensions_cm, constraint, recipe.type,
-                            recipe.preferred_surfaces)
+                            recipe.preferred_surfaces, allow_rotation=recipe.mount != "wall")
     if original.fits and original.rotation_deg == 0:
         return RedesignResult(outcome="fits_as_is", message="The design already fits this surface.",
                               original_evaluation=original, design=None, evaluation=None, attempts=[])
@@ -236,6 +305,7 @@ def redesign(design: DesignCandidate, inventory: list[InventoryItem], ctx: Desig
     attempts: list[RedesignAttempt] = []
     order = [recipe] + sorted((r for r in RECIPES.values() if r.type != recipe.type),
                               key=lambda r: -r.goals.get(ctx.goal, 0.5))
+    order = [r for r in order if constraint.surface_type in MOUNT_SURFACES[r.mount]]
     for r in order:
         feasible: list[DesignCandidate] = []
         for params in r.param_grid(unit_pools):
@@ -246,7 +316,7 @@ def redesign(design: DesignCandidate, inventory: list[InventoryItem], ctx: Desig
                                                 outcome=f"infeasible: {e.message}"))
                 continue
             dims = spec_bbox(built.parts)
-            ev = evaluate_fit("probe", dims, constraint, r.type)
+            ev = evaluate_fit("probe", dims, constraint, r.type, allow_rotation=r.mount != "wall")
             if not ev.fits:
                 v = ev.violations[0]
                 attempts.append(RedesignAttempt(recipe_type=r.type, params=params, dimensions_cm=dims,
@@ -257,7 +327,8 @@ def redesign(design: DesignCandidate, inventory: list[InventoryItem], ctx: Desig
         if feasible:
             feasible.sort(key=lambda c: (-c.score.total, c.design_id))
             best = feasible[0].model_copy(update={"origin": "redesign", "parent_design_id": design.design_id})
-            ev = evaluate_fit(best.design_id, best.spec.dimensions_cm, constraint, r.type, r.preferred_surfaces)
+            ev = evaluate_fit(best.design_id, best.spec.dimensions_cm, constraint, r.type, r.preferred_surfaces,
+                              allow_rotation=r.mount != "wall")
             same = r.type == recipe.type
             msg = (f"Redesigned as '{best.name}' ({best.spec.dimensions_cm.width:.1f}×"
                    f"{best.spec.dimensions_cm.depth:.1f}×{best.spec.dimensions_cm.height:.1f} cm) using only "
@@ -274,3 +345,25 @@ def _trim(attempts: list[RedesignAttempt], limit: int = 25) -> list[RedesignAtte
     fits = [a for a in attempts if a.outcome == "fits"]
     rest = [a for a in attempts if a.outcome != "fits"]
     return (rest[:limit - min(len(fits), 5)] + fits[:5])[:limit]
+
+
+# ----------------------------------------------------------------------------- restyle (decorate)
+
+class RestyleError(ValueError):
+    pass
+
+
+def restyle(design: DesignCandidate, inventory: list[InventoryItem], ctx: DesignContext,
+            finish: str) -> DesignCandidate:
+    """Rebuild the same design (same recipe, layout and units) with a different decorative finish."""
+    if finish not in FINISHES:
+        raise RestyleError(f"Unknown finish '{finish}'.")
+    recipe = RECIPES[design.recipe_type]
+    params = {**design.params, "finish": finish}
+    units, _ = expand_units(inventory)
+    try:
+        built = _try(recipe, params, pools(units), ctx)
+    except Infeasible as e:
+        raise RestyleError(e.message) from None
+    cand = _assemble(recipe, params, built, inventory, ctx, len(units), design.score.fit)
+    return cand.model_copy(update={"origin": "restyle", "parent_design_id": design.design_id})

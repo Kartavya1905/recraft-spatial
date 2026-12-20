@@ -4,7 +4,7 @@ Every number here comes from code in this repository. You can reproduce it:
 
 ```bash
 cd backend
-.venv/Scripts/python.exe -m pytest -q                           # 48 unit + API tests
+.venv/Scripts/python.exe -m pytest -q                           # 56 unit + API tests
 cd .. && backend/.venv/Scripts/python.exe scripts/evaluation/eval_vision.py --n 150   # vision metrics
 # design / redesign / disposal suites run live at GET /api/v1/evaluation/summary and on /evaluation
 ```
@@ -16,13 +16,13 @@ cd .. && backend/.venv/Scripts/python.exe scripts/evaluation/eval_vision.py --n 
 | Metric | Result |
 |---|---|
 | Scenarios passing their expectations | **25 / 25** |
-| Designs generated | 62 |
-| Designs that pass independent validation | **62 / 62 (100%)** |
+| Designs generated | 68 |
+| Designs that pass independent validation | **68 / 68 (100%)** |
 | Material-quantity violations | 0 |
 | Safety violations (blocked item used) | 0 |
 | Spatial violations (design exceeds the constraint) | 0 |
 | Spec / geometry mismatches | 0 |
-| Zero-buy designs | 36 / 62 |
+| Zero-buy designs | 43 / 68 |
 | Items stopped by the safety gate | 19 |
 
 Negative cases behave correctly. A battery-only inventory, broken glass, unconfirmed detections, dirty items, missing sizes, unknown materials, and soft plastic plus food all give **zero designs**, each with explicit rejection reasons. The app never forces a design.

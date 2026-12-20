@@ -40,7 +40,7 @@ export default function SortStep() {
 
   return (
     <div className="space-y-6">
-      <Section eyebrow="Step 6" title="Sort what is left">
+      <Section eyebrow="Step 7" title="Sort what is left">
         <div className="card flex flex-wrap items-end gap-4 p-4">
           <label className="min-w-64">
             <span className="label">Municipality</span>

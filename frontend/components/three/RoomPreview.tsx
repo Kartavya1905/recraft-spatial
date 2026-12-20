@@ -3,7 +3,6 @@
 import { Canvas } from "@react-three/fiber";
 import { ContactShadows, OrbitControls } from "@react-three/drei";
 import Label from "./Label";
-import { useMemo } from "react";
 import type { DesignSpec, Surface } from "@/lib/schemas";
 import { cmToM, fmtCm } from "@/lib/units";
 import { useDesignGroup } from "./DesignViewer";
@@ -58,13 +57,65 @@ function Furniture({ s, ok }: { s: Surface; ok: boolean }) {
   );
 }
 
+function Wall({ s, ok }: { s: Surface; ok: boolean }) {
+  const W = cmToM(s.available_width_cm), H = cmToM(s.available_height_cm), hf = cmToM(s.height_from_floor_cm ?? 0);
+  const full = Math.max(hf + H + 0.3, 2.4);
+  return (
+    <group>
+      <mesh position={[0, full / 2, -0.03]} receiveShadow>
+        <boxGeometry args={[W + 1.2, full, 0.05]} />
+        <meshStandardMaterial color="#efe9dd" />
+      </mesh>
+      <mesh position={[0, 0, 0.6]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[W + 1.2, 1.3]} />
+        <meshStandardMaterial color="#cbbfa8" />
+      </mesh>
+      <mesh position={[0, hf + H / 2, 0.001]}>
+        <planeGeometry args={[W, H]} />
+        <meshBasicMaterial color={ok ? "#2f6b4f" : "#a8261b"} transparent opacity={0.14} />
+      </mesh>
+      <mesh position={[0, 1.45, 0.002]}>
+        <planeGeometry args={[W + 1.2, 0.004]} />
+        <meshBasicMaterial color="#4a7fb5" />
+      </mesh>
+      <Label dark={false} position={[W / 2 + 0.3, 1.47, 0.01]} heightM={0.045} text="eye level 145 cm" />
+      <Label dark={false} position={[0, hf + H + 0.06, 0.01]} heightM={0.05}
+        text={`${s.name}: ${fmtCm(s.available_width_cm)} wide × ${fmtCm(s.available_height_cm)} high, from ${fmtCm(s.height_from_floor_cm ?? 0)}`} />
+    </group>
+  );
+}
+
 export default function RoomPreview({ spec, surface, placement, arAvailable }: {
   spec: DesignSpec; surface: Surface; placement: Placement; arAvailable: boolean;
 }) {
   const group = useDesignGroup(spec);
   const fit = placementFits(spec, surface, placement);
+  if (surface.surface_type === "wall") {
+    const h = cmToM(spec.dimensions_cm.height), d = cmToM(spec.dimensions_cm.depth);
+    const yc = cmToM(placement.y ?? (surface.height_from_floor_cm ?? 0) + surface.available_height_cm / 2);
+    const W = cmToM(surface.available_width_cm);
+    return (
+      <div className="relative h-[420px] overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-[#f9f7f2] to-[#ece6d8]">
+        <div className="absolute left-3 top-3 z-10 rounded-lg bg-ink/85 px-2.5 py-1 text-xs font-medium text-white">
+          {arAvailable ? "3D Wall Preview (simulated)" : "3D Room Preview - AR Not Available"}
+        </div>
+        <div className={`absolute right-3 top-3 z-10 rounded-lg px-2.5 py-1 text-xs font-semibold ${fit.ok ? "bg-leaf text-white" : "bg-danger text-white"}`}>
+          {fit.ok ? "Fits on this wall" : `Does not fit${!fit.inH ? " (height)" : !fit.inX ? " (width)" : " (sticks out)"}`}
+        </div>
+        <Canvas shadows camera={{ position: [W * 0.25, yc, Math.max(1.6, W * 1.3)], fov: 45, near: 0.01, far: 50 }} aria-label="Simulated wall preview">
+          <ambientLight intensity={0.7} />
+          <directionalLight position={[1, 3, 2]} intensity={1.2} castShadow />
+          <Wall s={surface} ok={fit.ok} />
+          <group position={[cmToM(placement.x), yc - h / 2, d / 2 + 0.005]}>
+            <primitive object={group} />
+          </group>
+          <OrbitControls makeDefault enableDamping target={[0, yc, 0]} />
+        </Canvas>
+      </div>
+    );
+  }
   const size = Math.max(cmToM(surface.available_width_cm), cmToM(surface.available_depth_cm), cmToM(surface.available_height_cm));
-  const pos = useMemo<[number, number, number]>(() => [cmToM(placement.x), 0, cmToM(placement.z)], [placement]);
+  const pos: [number, number, number] = [cmToM(placement.x), 0, cmToM(placement.z)];
   return (
     <div className="relative h-[420px] overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-[#f9f7f2] to-[#ece6d8]">
       <div className="absolute left-3 top-3 z-10 rounded-lg bg-ink/85 px-2.5 py-1 text-xs font-medium text-white">

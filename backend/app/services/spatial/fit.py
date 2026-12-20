@@ -26,9 +26,11 @@ def _check(w: float, d: float, h: float, c: SpatialConstraint) -> list[FitViolat
 
 
 def evaluate_fit(design_id: str, dims: DimsCM, c: SpatialConstraint, recipe_type: str = "",
-                 preferred_surfaces: tuple[str, ...] = ()) -> PlacementEvaluation:
+                 preferred_surfaces: tuple[str, ...] = (), allow_rotation: bool = True) -> PlacementEvaluation:
+    """For a wall, width = free wall width, height = free wall height, depth = how far a piece may stick out."""
     v0 = _check(dims.width, dims.depth, dims.height, c)
-    v90 = _check(dims.depth, dims.width, dims.height, c)
+    v90 = _check(dims.depth, dims.width, dims.height, c) if allow_rotation and c.surface_type != "wall" else v0 or [
+        FitViolation(dimension="width", required_cm=0, available_cm=0, excess_cm=0)]
     if not v0:
         rot, viol, fp = 0, [], DimsCM(width=dims.width, depth=dims.depth, height=dims.height)
     elif not v90:
@@ -51,6 +53,10 @@ def evaluate_fit(design_id: str, dims: DimsCM, c: SpatialConstraint, recipe_type
         warnings.append("Not designed for floor placement; keep out of walkways.")
     if c.measurement_source == "user_estimate":
         warnings.append("Surface size is an estimate. Measure before building.")
+    if c.measurement_source == "ar_scan":
+        warnings.append("Size measured by the AR scan (usually within a few cm). Check with a tape before cutting.")
+    if c.surface_type == "wall":
+        warnings.append("Wall-hung: check the wall type and use hooks rated for the load.")
     if recipe_type == "planter" and c.surface_type in ("shelf", "drawer"):
         warnings.append("Planters need light and a waterproof base; a shelf may not suit.")
     if recipe_type == "jar_storage" and c.surface_type == "shelf" and c.available_height_cm > 0:

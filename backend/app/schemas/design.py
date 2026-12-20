@@ -14,7 +14,15 @@ from pydantic import BaseModel, ConfigDict, Field
 SPEC_VERSION = "1.0"
 
 GeometryType = Literal["box", "cylinder"]
-RenderMaterial = Literal["cardboard", "plastic", "glass", "metal", "paper", "soil", "plant"]
+RenderMaterial = Literal["cardboard", "plastic", "glass", "metal", "paper", "soil", "plant",
+                         "paint", "twine", "cord", "led"]
+Mount = Literal["surface", "wall"]
+SurfaceType = Literal["desk", "shelf", "table", "floor", "drawer", "wall"]
+# Which surface types each mount can use. Wall pieces hang on a wall; surface pieces stand on a horizontal surface.
+MOUNT_SURFACES: dict[str, tuple[str, ...]] = {
+    "surface": ("desk", "shelf", "table", "floor", "drawer"),
+    "wall": ("wall",),
+}
 
 
 class DimsCM(BaseModel):
@@ -37,6 +45,7 @@ class PartSpec(BaseModel):
     position_cm: tuple[float, float, float]
     rotation_deg: tuple[float, float, float] = (0.0, 0.0, 0.0)
     material: RenderMaterial
+    color_hex: str | None = Field(default=None, pattern=r"^#[0-9a-f]{6}$")  # painted finish colour
     open_top: bool = False
 
 
@@ -98,7 +107,9 @@ class DesignCandidate(BaseModel):
     expected_use: str
     score: ScoreBreakdown
     zero_buy: bool
-    origin: Literal["generated", "redesign"] = "generated"
+    mount: Mount = "surface"
+    finish: str = "natural"
+    origin: Literal["generated", "redesign", "restyle"] = "generated"
     parent_design_id: str | None = None
 
 
@@ -113,12 +124,20 @@ class SpatialConstraint(BaseModel):
 
     surface_id: str | None = Field(default=None, max_length=40)
     name: str = Field(default="My surface", min_length=1, max_length=60)
-    surface_type: Literal["desk", "shelf", "table", "floor", "drawer"]
-    available_width_cm: float = Field(gt=1, le=500)
-    available_depth_cm: float = Field(gt=1, le=500)
+    surface_type: SurfaceType
+    available_width_cm: float = Field(gt=1, le=1000)
+    available_depth_cm: float = Field(gt=1, le=1000)
     available_height_cm: float = Field(gt=1, le=500)
     clearance_cm: float = Field(default=1.0, ge=0, le=20)
-    measurement_source: Literal["user_confirmed", "user_estimate"] = "user_confirmed"
+    # ar_scan = measured from planes the phone's AR tracking detected (typically within a few cm).
+    measurement_source: Literal["user_confirmed", "user_estimate", "ar_scan"] = "user_confirmed"
+    # Height of the surface above the floor (for a wall: the bottom of the free wall area).
+    height_from_floor_cm: float | None = Field(default=None, ge=0, le=400)
+    # Centre of the surface in the scan's coordinate frame (metres); only meaningful within one AR session.
+    scan_position_m: tuple[float, float, float] | None = None
+    # Which way the surface faces in the scan frame (degrees about the vertical axis): for a wall, its normal;
+    # for a horizontal surface, the direction of its width. Used to draw the captured room in 3D.
+    scan_yaw_deg: float | None = Field(default=None, ge=-360, le=360)
 
 
 class FitViolation(BaseModel):
@@ -155,3 +174,40 @@ class RedesignResult(BaseModel):
     design: DesignCandidate | None
     evaluation: PlacementEvaluation | None
     attempts: list[RedesignAttempt]
+
+
+class PlacementAnchor(BaseModel):
+    """Where on the surface the piece should go, relative to the surface centre (cm)."""
+    offset_x_cm: float  # + = right
+    offset_z_cm: float  # + = towards the viewer (front edge); - = back / against the wall
+    mount_height_cm: float | None = None  # wall pieces: centre height above the floor
+    rotation_deg: Literal[0, 90] = 0
+
+
+class PlacementRecommendation(BaseModel):
+    design_id: str
+    surface_id: str | None
+    surface_name: str
+    surface_type: str
+    compatible: bool
+    fits: bool
+    score: float
+    reasons: list[str]
+    cautions: list[str]
+    anchor: PlacementAnchor | None
+    evaluation: PlacementEvaluation | None
+
+
+class RoomPlanEntry(BaseModel):
+    design: DesignCandidate
+    best: PlacementRecommendation | None
+    alternatives: list[PlacementRecommendation]
+    combined_score: float
+
+
+class RoomPlan(BaseModel):
+    goal: str
+    surfaces_considered: int
+    entries: list[RoomPlanEntry]
+    rejections: list[Rejection]
+    message: str

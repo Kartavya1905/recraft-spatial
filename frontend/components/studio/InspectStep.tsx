@@ -53,6 +53,56 @@ function DimsEditor({ item, onSave }: { item: Item; onSave: (d: Dimensions | nul
   );
 }
 
+/** Same-type objects are one card with a count. A batch with a different size is split off into its own card. */
+function SplitSize({ item }: { item: Item }) {
+  const { projectId, token, catalog, setProject } = useStudio();
+  const { act, busy } = useAct();
+  const [open, setOpen] = useState(false);
+  const typical = catalog?.labels.find((l) => l.label === item.label)?.typical_dimensions_cm ?? null;
+  const shape = item.dimensions_cm?.shape ?? typical?.shape ?? "cylinder";
+  const fields = shape === "cylinder" ? ["diameter", "height"] : ["width", "depth", "height"];
+  const [k, setK] = useState(1);
+  const [d, setD] = useState<Record<string, string>>({});
+  if (item.quantity < 2) return null;
+  const valid = k >= 1 && k < item.quantity && fields.every((f) => Number(d[f]) > 0 && Number(d[f]) <= 200);
+  const split = () =>
+    act("Splitting size", async () => {
+      setProject(await api.patchInventory(projectId!, token!, [
+        { op: "update", id: item.id, fields: { quantity: item.quantity - k } },
+        { op: "add", fields: { label: item.label, quantity: k, condition: item.condition, condition_flags: item.condition_flags,
+          dimensions_cm: { shape, ...Object.fromEntries(fields.map((f) => [f, Number(d[f])])) } } },
+      ]));
+      setOpen(false);
+    });
+  if (!open)
+    return (
+      <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setOpen(true)} data-testid={`split-${item.id}`}>
+        Some are a different size? Split them off
+      </button>
+    );
+  return (
+    <div className="mt-2 rounded-xl border border-line bg-paper p-3">
+      <p className="text-xs text-muted">Move some of these {item.quantity} into their own card with their own size
+        (e.g. 2 of 5 bottles are 1.5 L).</p>
+      <div className="mt-2 flex flex-wrap items-end gap-2">
+        <label className="w-20 text-xs text-muted">How many
+          <input className="input mt-0.5" type="number" min={1} max={item.quantity - 1} value={k}
+            aria-label={`${item.id} split count`} onChange={(e) => setK(Number(e.target.value) || 1)} />
+        </label>
+        {fields.map((f) => (
+          <label key={f} className="w-20 text-xs text-muted">
+            {f === "diameter" ? "Ø cm" : `${f[0].toUpperCase()} cm`}
+            <input className="input mt-0.5" inputMode="decimal" value={d[f] ?? ""} aria-label={`${item.id} split ${f}`}
+              onChange={(e) => setD({ ...d, [f]: e.target.value })} />
+          </label>
+        ))}
+        <button className="btn-secondary px-3 py-2" disabled={!valid || !!busy} onClick={split}>Split off {k}</button>
+        <button className="btn-ghost px-2 py-2 text-xs" onClick={() => setOpen(false)}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
 function ItemCard({ item, highlighted, onHover }: { item: Item; highlighted: boolean; onHover: (id: string | null) => void }) {
   const { projectId, token, catalog, setProject } = useStudio();
   const { act, busy } = useAct();
@@ -76,10 +126,14 @@ function ItemCard({ item, highlighted, onHover }: { item: Item; highlighted: boo
           <div className="flex items-center gap-2">
             <span className="font-mono text-xs text-muted">{item.id}</span>
             <h3 className="font-semibold">{item.display_name}</h3>
+            {item.quantity > 1 && (
+              <span className="chip bg-sky-soft text-ink" data-testid={`count-${item.id}`}>× {item.quantity}</span>
+            )}
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <span>{item.source === "vision_model" ? "detected" : item.source === "demo_fixture" ? "demo" : "added by you"}</span>
             {item.confidence != null && <span>· confidence {(item.confidence * 100).toFixed(0)}%</span>}
+            {item.instance_bboxes.length > 1 && <span>· {item.instance_bboxes.length} found in the photo</span>}
             <span>· label</span><ProvChip value={item.provenance.label} />
             <span>· size</span><ProvChip value={item.provenance.dimensions} />
           </div>
@@ -102,12 +156,16 @@ function ItemCard({ item, highlighted, onHover }: { item: Item; highlighted: boo
             {catalog?.materials.map((m) => <option key={m} value={m}>{m.replace("_", " / ")}</option>)}
           </select>
         </label>
-        <label>
-          <span className="label">Quantity</span>
-          <input className="input" type="number" min={1} max={50} value={item.quantity} disabled={!!busy}
-            aria-label={`${item.id} quantity`}
-            onChange={(e) => { const q = Number(e.target.value); if (q >= 1 && q <= 50) patch({ quantity: q }); }} />
-        </label>
+        <div>
+          <span className="label">How many</span>
+          <div className="flex items-center gap-1">
+            <button className="btn-secondary h-9 w-9 p-0" aria-label={`Remove one ${item.display_name}`}
+              disabled={!!busy || item.quantity <= 1} onClick={() => patch({ quantity: item.quantity - 1 }, "Updating count")}>−</button>
+            <span className="w-8 text-center font-semibold tabular-nums" aria-label={`${item.id} quantity`}>{item.quantity}</span>
+            <button className="btn-secondary h-9 w-9 p-0" aria-label={`Add one ${item.display_name}`}
+              disabled={!!busy || item.quantity >= 50} onClick={() => patch({ quantity: item.quantity + 1 }, "Updating count")}>+</button>
+          </div>
+        </div>
         <label>
           <span className="label">Condition</span>
           <select className="input" value={item.condition} disabled={!!busy} aria-label={`${item.id} condition`}
@@ -120,6 +178,7 @@ function ItemCard({ item, highlighted, onHover }: { item: Item; highlighted: boo
         </label>
         <div className="sm:col-span-3">
           <DimsEditor key={JSON.stringify(item.dimensions_cm)} item={item} onSave={(d) => patch(d ? { dimensions_cm: d } : { clear_dimensions: true }, "Saving size")} />
+          <SplitSize item={item} />
         </div>
       </div>
 
@@ -180,6 +239,10 @@ function AddItem() {
   );
 }
 
+function instances(i: Item): number[][] {
+  return i.instance_bboxes.length ? i.instance_bboxes : i.bbox ? [i.bbox] : [];
+}
+
 export default function InspectStep() {
   const { project, previewUrl, setStep } = useStudio();
   const [hover, setHover] = useState<string | null>(null);
@@ -195,15 +258,15 @@ export default function InspectStep() {
   return (
     <div className="space-y-6">
       <Section eyebrow="Step 2" title="Inspect & correct your inventory"
-        actions={<button className="btn-primary" onClick={() => setStep("design")} disabled={ready === 0}>
-          Continue to design →</button>}>
+        actions={<button className="btn-primary" onClick={() => setStep("room")} disabled={ready === 0}>
+          Continue to your room →</button>}>
         <div className="flex flex-wrap gap-2 text-sm">
           <span className="chip bg-leaf-soft text-leaf">{counts.eligible} reusable</span>
           <span className="chip bg-amber-soft text-amber">{counts.requires_confirmation} need confirmation</span>
           <span className="chip bg-danger-soft text-danger">{counts.blocked} not for DIY reuse</span>
           {lastAnalysis?.source === "vision_model" && (
             <span className="chip bg-sky-soft text-ink/70">
-              {lastAnalysis.detections} detections · {lastAnalysis.model} · {lastAnalysis.inference_ms} ms
+              {lastAnalysis.detections} detections{lastAnalysis.groups != null ? ` → ${lastAnalysis.groups} item types` : ""} · {lastAnalysis.model} · {lastAnalysis.inference_ms} ms
             </span>
           )}
         </div>
@@ -220,23 +283,26 @@ export default function InspectStep() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={imgSrc} alt="Analyzed photo with detected objects" className="w-full rounded-xl" />
                 <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
-                  {boxes.map((i) => {
-                    const [x0, y0, x1, y1] = i.bbox!;
+                  {boxes.flatMap((i) => instances(i).map((b, n) => {
+                    const [x0, y0, x1, y1] = b;
                     const on = hover === i.id;
                     return (
-                      <rect key={i.id} x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill={on ? "rgba(47,107,79,0.18)" : "none"}
+                      <rect key={`${i.id}-${n}`} x={x0} y={y0} width={x1 - x0} height={y1 - y0} fill={on ? "rgba(47,107,79,0.18)" : "none"}
                         stroke={i.reuse_status === "blocked" ? "#a8261b" : on ? "#2f6b4f" : "#ffffff"}
                         strokeWidth={on ? 0.006 : 0.003} vectorEffect="non-scaling-stroke" style={{ strokeWidth: on ? 3 : 2 }} />
                     );
-                  })}
+                  }))}
                 </svg>
-                {boxes.map((i) => (
-                  <span key={i.id} className="absolute rounded bg-ink/80 px-1 text-[10px] text-white"
-                    style={{ left: `${i.bbox![0] * 100}%`, top: `${i.bbox![1] * 100}%` }}>{i.id.replace("obj_", "")}</span>
-                ))}
+                {boxes.flatMap((i) => instances(i).map((b, n) => (
+                  <span key={`${i.id}-${n}`} className="absolute rounded bg-ink/80 px-1 text-[10px] text-white"
+                    style={{ left: `${b[0] * 100}%`, top: `${b[1] * 100}%` }}>
+                    {i.id.replace("obj_", "")}{instances(i).length > 1 ? `·${n + 1}` : ""}
+                  </span>
+                )))}
               </div>
               <figcaption className="px-2 pt-2 text-xs text-muted">
-                Boxes are normalized [x_min, y_min, x_max, y_max] from the detector. Hover a card to highlight its box.
+                Every detected object has a box; objects of the same type share one card (e.g. 03·1, 03·2 are both
+                in card obj_003). Hover a card to highlight its boxes.
               </figcaption>
             </figure>
           ) : (

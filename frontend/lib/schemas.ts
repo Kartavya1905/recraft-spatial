@@ -27,6 +27,7 @@ export const ItemZ = z.object({
   material: z.string(),
   confidence: z.number().nullable().optional(),
   bbox: z.array(z.number()).length(4).nullable().optional(),
+  instance_bboxes: z.array(z.array(z.number()).length(4)).optional().default([]),
   quantity: z.number().int(),
   dimensions_cm: DimensionsZ.nullable().optional(),
   condition: z.enum(["clean", "dirty", "damaged", "unknown"]),
@@ -53,7 +54,8 @@ export const PartZ = z.object({
   dimensions_cm: z.record(z.string(), z.number()),
   position_cm: z.tuple([z.number(), z.number(), z.number()]),
   rotation_deg: z.tuple([z.number(), z.number(), z.number()]),
-  material: z.enum(["cardboard", "plastic", "glass", "metal", "paper", "soil", "plant"]),
+  material: z.enum(["cardboard", "plastic", "glass", "metal", "paper", "soil", "plant", "paint", "twine", "cord", "led"]),
+  color_hex: z.string().nullable().optional(),
   open_top: z.boolean(),
 });
 
@@ -98,19 +100,33 @@ export const CandidateZ = z.object({
     total: z.number(),
   }),
   zero_buy: z.boolean(),
-  origin: z.enum(["generated", "redesign"]),
+  mount: z.enum(["surface", "wall"]).optional().default("surface"),
+  finish: z.string().optional().default("natural"),
+  origin: z.enum(["generated", "redesign", "restyle"]),
   parent_design_id: z.string().nullable().optional(),
 });
 
 export const SurfaceZ = z.object({
   surface_id: z.string().nullable().optional(),
   name: z.string(),
-  surface_type: z.enum(["desk", "shelf", "table", "floor", "drawer"]),
+  surface_type: z.enum(["desk", "shelf", "table", "floor", "drawer", "wall"]),
   available_width_cm: z.number(),
   available_depth_cm: z.number(),
   available_height_cm: z.number(),
   clearance_cm: z.number(),
-  measurement_source: z.enum(["user_confirmed", "user_estimate"]),
+  measurement_source: z.enum(["user_confirmed", "user_estimate", "ar_scan"]),
+  height_from_floor_cm: z.number().nullable().optional(),
+  scan_position_m: z.tuple([z.number(), z.number(), z.number()]).nullable().optional(),
+  scan_yaw_deg: z.number().nullable().optional(),
+});
+
+export const RoomScanZ = z.object({
+  method: z.enum(["webxr_planes", "webxr_hit_test", "camera_360", "manual"]),
+  coverage_deg: z.number(),
+  planes_detected: z.number(),
+  frames_captured: z.number(),
+  created_at: z.string().nullable().optional(),
+  note: z.string().nullable().optional(),
 });
 
 export const RejectionZ = z.object({ recipe_type: z.string(), reason_code: z.string(), message: z.string() });
@@ -123,6 +139,7 @@ export const AnalysisZ = z.object({
   height: z.number(),
   inference_ms: z.number().nullable(),
   detections: z.number(),
+  groups: z.number().nullable().optional(),
   created_at: z.string(),
   note: z.string().nullable().optional(),
 });
@@ -144,6 +161,7 @@ export const ProjectZ = z.object({
   builds: z.array(z.object({ design_id: z.string(), design_name: z.string(), confirmed_at: z.string(),
     units_reused: z.number(), note: z.string().nullable().optional() })),
   uses_demo_data: z.boolean(),
+  room_scan: RoomScanZ.nullable().optional(),
 });
 
 export const PlacementZ = z.object({
@@ -195,7 +213,10 @@ export const CatalogZ = z.object({
   materials: z.array(z.string()),
   labels: z.array(z.object({ label: z.string(), display_name: z.string(), material: z.string(),
     typical_dimensions_cm: DimensionsZ.nullable(), hazard: z.string().nullable() })),
-  recipes: z.array(z.object({ type: z.string(), name: z.string(), summary: z.string() })),
+  recipes: z.array(z.object({ type: z.string(), name: z.string(), summary: z.string(),
+    mount: z.string().optional(), decorative: z.boolean().optional() })),
+  finishes: z.array(z.object({ key: z.string(), name: z.string(), color: z.string().nullable(),
+    supply: z.string().nullable() })).optional().default([]),
   goals: z.array(z.object({ key: z.string(), label: z.string() })),
   tools: z.array(z.object({ key: z.string(), label: z.string() })),
   supplies: z.array(z.object({ key: z.string(), label: z.string() })),
@@ -212,7 +233,34 @@ export const HealthZ = z.object({
     device: z.string().nullable() }),
 });
 
+export const RecommendationZ = z.object({
+  design_id: z.string(),
+  surface_id: z.string().nullable(),
+  surface_name: z.string(),
+  surface_type: z.string(),
+  compatible: z.boolean(),
+  fits: z.boolean(),
+  score: z.number(),
+  reasons: z.array(z.string()),
+  cautions: z.array(z.string()),
+  anchor: z.object({ offset_x_cm: z.number(), offset_z_cm: z.number(), mount_height_cm: z.number().nullable().optional(),
+    rotation_deg: z.union([z.literal(0), z.literal(90)]) }).nullable(),
+  evaluation: PlacementZ.nullable(),
+});
+
+export const RoomPlanZ = z.object({
+  goal: z.string(),
+  surfaces_considered: z.number(),
+  entries: z.array(z.object({ design: CandidateZ, best: RecommendationZ.nullable(), alternatives: z.array(RecommendationZ),
+    combined_score: z.number() })),
+  rejections: z.array(RejectionZ),
+  message: z.string(),
+});
+
 export type Item = z.infer<typeof ItemZ>;
+export type RoomScan = z.infer<typeof RoomScanZ>;
+export type Recommendation = z.infer<typeof RecommendationZ>;
+export type RoomPlan = z.infer<typeof RoomPlanZ>;
 export type Dimensions = z.infer<typeof DimensionsZ>;
 export type Part = z.infer<typeof PartZ>;
 export type DesignSpec = z.infer<typeof DesignSpecZ>;

@@ -69,13 +69,22 @@ def drop_container_boxes(dets: list[RawDetection], frac: float = 0.85) -> list[R
 
 
 def to_items(dets: list[RawDetection], source: str = "vision_model", start: int = 1) -> list[InventoryItem]:
+    """One inventory entry per item type: same-label detections are grouped, quantity = how many were found.
+
+    The user then adjusts the count (adds missed ones, removes false ones) and can split off a different
+    size. Every instance box is kept so the photo overlay still shows each detected object.
+    """
+    groups: dict[str, list[RawDetection]] = {}
+    for d in sorted(dets, key=lambda d: -d.score):
+        groups.setdefault(label_info(d.label).label, []).append(d)
     items = []
-    for i, d in enumerate(dets, start=start):
-        info = label_info(d.label)
+    for i, (label, members) in enumerate(groups.items(), start=start):
+        info = label_info(label)
+        boxes = [[round(c, 4) for c in m.bbox] for m in members][:50]
         items.append(InventoryItem(
             id=f"obj_{i:03d}", label=info.label, display_name=info.display_name, material=info.material,
-            confidence=round(d.score, 3), bbox=[round(c, 4) for c in d.bbox], quantity=1, dimensions_cm=None,
-            condition="unknown", source=source,  # type: ignore[arg-type]
+            confidence=round(members[0].score, 3), bbox=boxes[0], instance_bboxes=boxes,
+            quantity=min(50, len(members)), dimensions_cm=None, condition="unknown", source=source,  # type: ignore[arg-type]
             provenance=Provenance(label="model_predicted", material="model_predicted"),
         ))
     return items

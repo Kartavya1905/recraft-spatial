@@ -22,8 +22,10 @@ test("screenshots", async ({ page }) => {
   await expect(page.getByTestId("item-obj_005")).toBeVisible();
   await page.screenshot({ path: out("03-inventory-safety") });
 
-  await page.getByRole("button", { name: "Continue to design →" }).click();
-  await page.getByRole("button", { name: "Generate designs" }).click();
+  await page.getByRole("button", { name: "Continue to your room →" }).click();
+  await page.getByRole("button", { name: "Find the best decorations →" }).click();
+  await expect(page.getByText(/have a spot in your room/)).toBeVisible();
+  await page.getByRole("button", { name: "Generate all designs" }).click();
   await expect(page.getByText("geometry matches spec")).toBeVisible();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: out("04-designs-3d") });

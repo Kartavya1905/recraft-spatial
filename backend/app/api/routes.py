@@ -11,22 +11,25 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from app.core.catalog import GOALS, LABELS, SUPPLIES, TOOLS
+from app.core.catalog import FINISHES, GOALS, LABELS, SUPPLIES, TOOLS
 from app.core.config import settings
-from app.schemas.design import DesignCandidate, PlacementEvaluation, RedesignResult, Rejection
+from app.schemas.design import (
+    DesignCandidate, PlacementEvaluation, PlacementRecommendation, RedesignResult, Rejection, RoomPlan, RoomPlanEntry,
+)
 from app.schemas.inventory import Material, SafetyFlag
 from app.schemas.project import (
     ConfirmBuildRequest, ContextUpdate, DemoRequest, FitRequest, GenerateRequest, ImageAnalysis, InventoryPatch,
-    ProjectState, BuildConfirmation, now,
+    ProjectState, BuildConfirmation, RestyleRequest, RoomPlanRequest, now,
 )
 from app.services import projects as svc
-from app.services.design.compiler import compile_designs, redesign
+from app.services.design.compiler import RestyleError, compile_designs, redesign, restyle
 from app.services.design.recipes import RECIPES
 from app.services.evaluation.scenarios import evaluation_summary
 from app.services.inventory.service import apply_patch, merge_detections
 from app.services.recycling.policies import WastePlan, build_waste_plan, load_jurisdictions
 from app.services.safety.rules import apply_safety
 from app.services.spatial.fit import evaluate_fit
+from app.services.spatial.placement import recommend
 from app.services.vision.detector import detector, to_items
 from app.services.vision.image_io import ImageRejected, load_clean_image, resize_for_inference
 
@@ -73,7 +76,10 @@ def catalog() -> dict:
                     "typical_dimensions_cm": i.typical.model_dump() if i.typical else None,
                     "hazard": i.hazard} for i in LABELS.values()],
         "recipes": [{"type": r.type, "name": r.name, "summary": r.summary, "supports_redesign": r.supports_redesign,
-                     "preferred_surfaces": list(r.preferred_surfaces)} for r in RECIPES.values()],
+                     "preferred_surfaces": list(r.preferred_surfaces), "mount": r.mount,
+                     "decorative": r.decorative} for r in RECIPES.values()],
+        "finishes": [{"key": k, "name": v["name"], "color": v["color"], "supply": v["supply"]}
+                     for k, v in FINISHES.items()],
         "goals": [{"key": k, "label": v} for k, v in GOALS.items()],
         "tools": [{"key": k, "label": v} for k, v in TOOLS.items()],
         "supplies": [{"key": k, "label": v} for k, v in {**SUPPLIES, "plant_cutting": "Small plant or cutting"}.items()],
@@ -176,7 +182,7 @@ async def _run_vision(state: ProjectState, data: bytes, note: str | None) -> Ana
     items = to_items(dets)
     merge_detections(state, items)
     analysis = ImageAnalysis(analysis_id=uuid.uuid4().hex[:12], source="vision_model", model=settings.vision_model,
-                             width=w, height=h, inference_ms=ms, detections=len(items), created_at=now(), note=note)
+                             width=w, height=h, inference_ms=ms, detections=len(dets), groups=len(items), created_at=now(), note=note)
     return AnalysisResponse(analysis=analysis, project=state)
 
 
@@ -309,6 +315,81 @@ def do_redesign(pid: str, did: str, body: FitRequest, x_project_token: str | Non
         state.selected_design_id = res.design.design_id
         svc.save(state)
     return res
+
+
+@router.post("/projects/{pid}/designs/{did}/restyle", response_model=DesignCandidate)
+def do_restyle(pid: str, did: str, body: RestyleRequest, x_project_token: str | None = Header(default=None)):
+    state = _load(pid, x_project_token)
+    d = _design(state, did)
+    if d.status == "stale":
+        raise ApiError(409, "DESIGN_STALE", "This design was made from an older inventory. Generate again.")
+    try:
+        new = restyle(d, state.inventory, svc.context(state), body.finish)
+    except RestyleError as e:
+        raise ApiError(422, "RESTYLE_FAILED", str(e)) from None
+    svc.store_designs(state, [new])
+    if state.selected_design_id == did:
+        state.selected_design_id = new.design_id
+    svc.save(state)
+    return new
+
+
+@router.post("/projects/{pid}/designs/{did}/recommend-placement", response_model=list[PlacementRecommendation])
+def recommend_placement(pid: str, did: str, x_project_token: str | None = Header(default=None)):
+    state = _load(pid, x_project_token)
+    d = _design(state, did)
+    return recommend(d, state.surfaces)
+
+
+@router.post("/projects/{pid}/room-plan", response_model=RoomPlan)
+def room_plan(pid: str, body: RoomPlanRequest, x_project_token: str | None = Header(default=None)) -> RoomPlan:
+    """Best decorations for the captured room: designs from the user's materials, each paired with its best spot."""
+    state = _load(pid, x_project_token)
+    if not state.surfaces:
+        raise ApiError(422, "NO_SURFACES", "Capture your room or add at least one surface first.")
+    goal = body.goal or "decorate_room"
+    if goal not in GOALS:
+        raise ApiError(422, "UNKNOWN_GOAL", "Unknown design goal.")
+    state.inventory = apply_safety(state.inventory)
+    ctx = svc.context(state)
+    ctx.goal = goal
+    cands, rej = compile_designs(state.inventory, ctx, None, max_candidates=12)
+    entries: list[RoomPlanEntry] = []
+    redesign_budget = 3
+    seen: set[str] = set()
+    for c in cands:
+        recs = recommend(c, state.surfaces)
+        best = recs[0] if recs and recs[0].fits else None
+        if best is None and redesign_budget > 0:
+            compat = [r for r in recs if r.compatible]
+            if compat:
+                redesign_budget -= 1
+                target = next(s for s in state.surfaces if s.surface_id == compat[0].surface_id)
+                res = redesign(c, state.inventory, ctx, target)
+                if res.design is not None:
+                    c = res.design
+                    recs = recommend(c, state.surfaces)
+                    best = recs[0] if recs and recs[0].fits else None
+        if c.design_id in seen:
+            continue
+        seen.add(c.design_id)
+        combined = round(0.5 * c.score.total + 0.5 * (best.score if best else 0.0), 1)
+        entries.append(RoomPlanEntry(design=c, best=best, alternatives=[r for r in recs if r is not best][:4],
+                                     combined_score=combined))
+    entries.sort(key=lambda e: (e.best is None, -e.combined_score, e.design.design_id))
+    # Variety first: the best entry of each kind of design, then the runners-up.
+    firsts, rest, kinds = [], [], set()
+    for e in entries:
+        (rest if e.design.recipe_type in kinds else firsts).append(e)
+        kinds.add(e.design.recipe_type)
+    entries = (firsts + rest)[:body.max_designs]
+    svc.store_designs(state, [e.design for e in entries])
+    state.rejections = rej
+    svc.save(state)
+    placed = sum(1 for e in entries if e.best)
+    msg = (f"{placed} of {len(entries)} designs have a spot in your room where they fit." if entries
+           else "No design can be built from your confirmed materials yet.")
+    return RoomPlan(goal=goal, surfaces_considered=len(state.surfaces), entries=entries, rejections=rej, message=msg)
 
 
 # ----------------------------------------------------------------------------- waste & build

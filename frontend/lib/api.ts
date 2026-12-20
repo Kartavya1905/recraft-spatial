@@ -1,8 +1,8 @@
 /** Typed API client. Every response is validated with zod before the UI touches it. */
 import { z } from "zod";
 import {
-  AnalysisZ, CandidateZ, CatalogZ, HealthZ, PlacementZ, ProjectZ, RedesignZ, RejectionZ, WastePlanZ,
-  type Surface,
+  AnalysisZ, CandidateZ, CatalogZ, HealthZ, PlacementZ, ProjectZ, RecommendationZ, RedesignZ, RejectionZ, RoomPlanZ,
+  WastePlanZ, type RoomScan, type Surface,
 } from "./schemas";
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8600").replace(/\/$/, "");
@@ -51,6 +51,7 @@ export const api = {
   getProject: (id: string, token: string) => call(ProjectZ, `/api/v1/projects/${id}`, { token }),
   putContext: (id: string, token: string, body: {
     goal?: string; tools?: string[]; supplies?: string[]; jurisdiction_id?: string; surfaces?: Surface[];
+    room_scan?: RoomScan;
   }) => call(ProjectZ, `/api/v1/projects/${id}/context`, { method: "PUT", token, body: json(body) }),
   patchInventory: (id: string, token: string, operations: unknown[]) =>
     call(ProjectZ, `/api/v1/projects/${id}/inventory`, { method: "PATCH", token, body: json({ operations }) }),
@@ -76,6 +77,12 @@ export const api = {
       `/api/v1/projects/${id}/designs/${did}/evaluate-fit`, { method: "POST", token, body: json({ surface_id }) }),
   redesign: (id: string, token: string, did: string, surface_id: string) =>
     call(RedesignZ, `/api/v1/projects/${id}/designs/${did}/redesign`, { method: "POST", token, body: json({ surface_id }) }),
+  restyle: (id: string, token: string, did: string, finish: string) =>
+    call(CandidateZ, `/api/v1/projects/${id}/designs/${did}/restyle`, { method: "POST", token, body: json({ finish }) }),
+  recommendPlacement: (id: string, token: string, did: string) =>
+    call(z.array(RecommendationZ), `/api/v1/projects/${id}/designs/${did}/recommend-placement`, { method: "POST", token }),
+  roomPlan: (id: string, token: string, goal?: string) =>
+    call(RoomPlanZ, `/api/v1/projects/${id}/room-plan`, { method: "POST", token, body: json(goal ? { goal } : {}) }),
   wastePlan: (id: string, token: string) => call(WastePlanZ, `/api/v1/projects/${id}/waste-plan`, { method: "POST", token }),
   confirmBuild: (id: string, token: string, design_id: string, note?: string) =>
     call(ProjectZ, `/api/v1/projects/${id}/confirm-build`, { method: "POST", token, body: json({ design_id, note }) }),

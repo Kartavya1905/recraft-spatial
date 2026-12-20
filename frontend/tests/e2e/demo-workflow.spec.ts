@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("demo inventory -> design -> fit -> adaptive redesign -> build -> sort", async ({ page }) => {
+test("demo inventory -> room -> design -> fit -> adaptive redesign -> build -> sort", async ({ page }) => {
   const problems: string[] = [];
   page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
   page.on("pageerror", (e) => problems.push(e.message));
@@ -10,8 +10,14 @@ test("demo inventory -> design -> fit -> adaptive redesign -> build -> sort", as
   // the lithium battery is blocked by the safety gate
   await expect(page.getByTestId("item-obj_005").getByText("Not for DIY reuse")).toBeVisible();
 
-  await page.getByRole("button", { name: "Continue to design →" }).click();
-  await page.getByRole("button", { name: "Generate designs" }).click();
+  await page.getByRole("button", { name: "Continue to your room →" }).click();
+  await expect(page.getByRole("heading", { name: "Capture your room" })).toBeVisible();
+  await expect(page.getByTestId("room-surface")).toHaveCount(2);
+  await page.getByRole("button", { name: "Find the best decorations →" }).click();
+  // room plan: every design comes with its best spot in the room
+  await expect(page.getByText(/have a spot in your room/)).toBeVisible();
+  await expect(page.getByTestId("candidate").first()).toContainText("Best spot");
+  await page.getByRole("button", { name: "Generate all designs" }).click();
   await expect(page.getByTestId("candidate").first()).toBeVisible();
   await expect(page.getByText("geometry matches spec")).toBeVisible();
   // battery is never allocated

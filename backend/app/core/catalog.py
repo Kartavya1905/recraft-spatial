@@ -98,6 +98,19 @@ SUPPLIES = {
     "twine": "Twine / string",
     "potting_soil": "Potting soil",
     "paint": "Acrylic paint (optional finish)",
+    "cord": "Strong cord or jute rope",
+    "wall_hooks": "Wall hooks rated for the load",
+    "led_tealight": "Battery LED tea lights",
+}
+
+# Decorative finishes. A finish changes the look and adds a supply; it never changes dimensions.
+FINISHES: dict[str, dict[str, str | None]] = {
+    "natural": {"name": "Natural (as found)", "color": None, "supply": None},
+    "paint_sage": {"name": "Painted sage green", "color": "#8fae8b", "supply": "paint"},
+    "paint_terracotta": {"name": "Painted terracotta", "color": "#c46a4a", "supply": "paint"},
+    "paint_white": {"name": "Painted chalk white", "color": "#f1efe8", "supply": "paint"},
+    "paint_navy": {"name": "Painted navy", "color": "#2c3e5c", "supply": "paint"},
+    "twine": {"name": "Twine-wrapped", "color": None, "supply": "twine"},
 }
 
 GOALS = {
@@ -106,6 +119,7 @@ GOALS = {
     "plant_holder": "Create a small plant holder",
     "organize_kitchen": "Organize my kitchen",
     "storage_box": "Make a decorative storage box",
+    "decorate_room": "Decorate a room or hall",
     "surprise": "Surprise me with useful ideas",
 }
 

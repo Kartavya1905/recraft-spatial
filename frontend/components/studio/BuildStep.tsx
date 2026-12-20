@@ -19,7 +19,7 @@ export default function BuildStep() {
   const [done, setDone] = useState<number[]>([]);
   if (!d) {
     return (
-      <Section eyebrow="Step 5" title="Build it">
+      <Section eyebrow="Step 6" title="Build it">
         <div className="card p-6 text-sm text-muted">Select a design first.</div>
       </Section>
     );
@@ -31,7 +31,7 @@ export default function BuildStep() {
 
   return (
     <div className="space-y-6">
-      <Section eyebrow="Step 5" title={`Build: ${d.name}`}
+      <Section eyebrow="Step 6" title={`Build: ${d.name}`}
         actions={<button className="btn-primary" onClick={() => s.setStep("sort")}>Sort the leftovers →</button>}>
         <p className="text-sm text-muted">{d.description}</p>
       </Section>

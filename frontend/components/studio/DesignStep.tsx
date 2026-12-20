@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { api } from "@/lib/api";
-import type { Candidate } from "@/lib/schemas";
+import type { Candidate, Recommendation } from "@/lib/schemas";
 import { useStudio } from "@/lib/store";
 import { exportGlb } from "@/lib/geometry";
 import { fmtCm } from "@/lib/units";
@@ -60,7 +60,12 @@ export default function DesignStep() {
     () => p.design_order.map((id) => p.designs[id]).filter((d): d is Candidate => !!d && d.status === "current" && d.origin === "generated"),
     [p],
   );
-  const candidates = s.candidates.filter((c) => p.designs[c.design_id]?.status === "current").length ? s.candidates : stored;
+  const plan = s.roomPlan && s.roomPlan.entries.every((e) => p.designs[e.design.design_id]?.status === "current") ? s.roomPlan : null;
+  const [view, setView] = useState<"room" | "all">(plan ? "room" : "all");
+  const showPlan = view === "room" && !!plan;
+  const spots = new Map<string, Recommendation | null>(plan?.entries.map((e) => [e.design.design_id, e.best]) ?? []);
+  const generated = s.candidates.filter((c) => p.designs[c.design_id]?.status === "current").length ? s.candidates : stored;
+  const candidates = showPlan ? plan!.entries.map((e) => e.design) : generated;
   const [previewId, setPreviewId] = useState<string | null>(p.selected_design_id ?? null);
   const preview = candidates.find((c) => c.design_id === previewId) ?? candidates[0] ?? null;
   const stale = Object.values(p.designs).some((d) => d.status === "stale") && candidates.length === 0;
@@ -69,10 +74,32 @@ export default function DesignStep() {
     act("Saving preferences", async () => s.setProject(await api.putContext(s.projectId!, s.token!, body)));
   const toggle = (list: string[], k: string) => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
 
+  const roomPlan = () =>
+    act("Finding the best decorations for your room", async () => {
+      const res = await api.roomPlan(s.projectId!, s.token!);
+      s.setRoomPlan(res);
+      s.setProject(await api.getProject(s.projectId!, s.token!));
+      setView("room");
+      setPreviewId(res.entries[0]?.design.design_id ?? null);
+    });
+
+  const restyle = (c: Candidate, finish: string) =>
+    act("Applying the finish", async () => {
+      const n = await api.restyle(s.projectId!, s.token!, c.design_id, finish);
+      if (plan) {
+        s.setRoomPlan({ ...plan, entries: plan.entries.map((e) => (e.design.design_id === c.design_id
+          ? { ...e, design: n, best: e.best ? { ...e.best, design_id: n.design_id } : null } : e)) });
+      }
+      s.setCandidates(s.candidates.map((x) => (x.design_id === c.design_id ? n : x)), s.rejections);
+      s.setProject(await api.getProject(s.projectId!, s.token!));
+      setPreviewId(n.design_id);
+    });
+
   const generate = () =>
     act("Compiling designs from your inventory", async () => {
       const res = await api.generate(s.projectId!, s.token!);
       s.setCandidates(res.candidates, res.rejections);
+      setView("all");
       s.setProject(await api.getProject(s.projectId!, s.token!));
       setPreviewId(res.candidates[0]?.design_id ?? null);
     });
@@ -95,8 +122,11 @@ export default function DesignStep() {
 
   return (
     <div className="space-y-6">
-      <Section eyebrow="Step 3" title="Design from what you have"
-        actions={<button className="btn-primary" onClick={generate} disabled={!!busy}>Generate designs</button>}>
+      <Section eyebrow="Step 4" title="Design from what you have"
+        actions={<div className="flex flex-wrap gap-2">
+          {p.surfaces.length > 0 && <button className="btn-primary" onClick={roomPlan} disabled={!!busy} data-testid="room-plan">Best decorations for my room</button>}
+          <button className={p.surfaces.length > 0 ? "btn-secondary" : "btn-primary"} onClick={generate} disabled={!!busy}>Generate all designs</button>
+        </div>}>
         <div className="card grid gap-5 p-5 md:grid-cols-3">
           <label>
             <span className="label">Goal</span>
@@ -127,6 +157,15 @@ export default function DesignStep() {
             </div>
           </fieldset>
         </div>
+        {plan && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <div className="inline-flex rounded-full border border-line p-0.5">
+              <button className={`rounded-full px-3 py-1 ${showPlan ? "bg-ink text-white" : ""}`} onClick={() => setView("room")}>For my room</button>
+              <button className={`rounded-full px-3 py-1 ${!showPlan ? "bg-ink text-white" : ""}`} onClick={() => setView("all")}>All designs</button>
+            </div>
+            {showPlan && <span className="text-muted">{plan.message} Ranked by design score and how well each spot suits it.</span>}
+          </div>
+        )}
         {stale && <p className="text-sm text-amber">Your inventory or preferences changed. Previous designs are out of date; generate again.</p>}
       </Section>
 
@@ -138,7 +177,7 @@ export default function DesignStep() {
                 className={`card block w-full p-4 text-left transition-shadow hover:shadow-md ${preview.design_id === c.design_id ? "ring-2 ring-leaf" : ""}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-xs text-muted">#{i + 1} · {c.recipe_name}</div>
+                    <div className="text-xs text-muted">#{i + 1} · {c.recipe_name} · {c.mount === "wall" ? "hangs on a wall" : "stands on a surface"}</div>
                     <div className="font-semibold">{c.name}</div>
                   </div>
                   <div className="text-right">
@@ -153,6 +192,13 @@ export default function DesignStep() {
                   {c.zero_buy ? <span className="chip bg-leaf-soft text-leaf">Zero-buy</span>
                     : <span className="chip bg-amber-soft text-amber">Needs: {c.additional_materials.filter((m) => !m.owned).map((m) => m.name).join(", ")}</span>}
                 </div>
+                {showPlan && (
+                  <div className={`mt-2 text-xs ${spots.get(c.design_id) ? "text-leaf" : "text-amber"}`}>
+                    {spots.get(c.design_id)
+                      ? `📍 Best spot: ${spots.get(c.design_id)!.surface_name}${spots.get(c.design_id)!.anchor?.mount_height_cm ? `, centred ${spots.get(c.design_id)!.anchor!.mount_height_cm!.toFixed(0)} cm up` : ""} (${spots.get(c.design_id)!.score.toFixed(0)}/100)`
+                      : "No captured spot fits this one yet"}
+                  </div>
+                )}
                 <div className="mt-3"><ScoreBar c={c} /></div>
               </button>
             ))}
@@ -168,6 +214,22 @@ export default function DesignStep() {
                 </div>
               </div>
               <p className="text-sm text-muted">{preview.expected_use}</p>
+              {(cat?.finishes.length ?? 0) > 0 && (
+                <div>
+                  <span className="label">Finish (decorate it)</span>
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Finish">
+                    {cat!.finishes.map((f) => (
+                      <button key={f.key} onClick={() => preview.finish !== f.key && restyle(preview, f.key)} disabled={!!busy}
+                        aria-pressed={preview.finish === f.key} data-testid={`finish-${f.key}`}
+                        className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${preview.finish === f.key ? "border-leaf bg-leaf-soft text-leaf" : "border-line"}`}>
+                        <span className="h-3 w-3 rounded-full border border-line" style={{ background: f.color ?? (f.key === "twine" ? "#c8a96e" : "#f3efe6") }} />
+                        {f.name}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-[11px] text-muted">Paint and twine are extra supplies (listed below if you do not own them).</p>
+                </div>
+              )}
               <MaterialTable c={preview} />
               <div className="text-xs text-muted">
                 Tools: {preview.tools_required.map((t) => cat?.tools.find((x) => x.key === t)?.label ?? t).join(", ") || "none"} ·{" "}

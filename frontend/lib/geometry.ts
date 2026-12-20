@@ -15,11 +15,19 @@ const COLORS: Record<Part["material"], number> = {
   paper: 0xefe9dc,
   soil: 0x4a3626,
   plant: 0x4f8a4b,
+  paint: 0x8fae8b,
+  twine: 0xc8a96e,
+  cord: 0x8a6f4d,
+  led: 0xffd27a,
 };
 
-export function makeMaterial(kind: Part["material"]): THREE.Material {
-  const color = COLORS[kind];
+export function makeMaterial(kind: Part["material"], colorHex?: string | null): THREE.Material {
+  const color = colorHex ? new THREE.Color(colorHex).getHex() : COLORS[kind];
   switch (kind) {
+    case "paint":
+      return new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, side: THREE.DoubleSide });
+    case "led":
+      return new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.9, roughness: 0.4 });
     case "glass":
       return new THREE.MeshPhysicalMaterial({ color, roughness: 0.05, metalness: 0, transmission: 0.6,
         transparent: true, opacity: 0.45, thickness: 0.002, side: THREE.DoubleSide });
@@ -43,7 +51,7 @@ function partMesh(p: Part): THREE.Mesh {
     const r = cmToM(p.dimensions_cm.diameter / 2);
     geom = new THREE.CylinderGeometry(r, r, cmToM(p.dimensions_cm.height), 40, 1, p.open_top);
   }
-  const mesh = new THREE.Mesh(geom, makeMaterial(p.material));
+  const mesh = new THREE.Mesh(geom, makeMaterial(p.material, p.color_hex));
   mesh.name = `${p.part_id}:${p.name}`;
   mesh.position.set(cmToM(p.position_cm[0]), cmToM(p.position_cm[1]), cmToM(p.position_cm[2]));
   mesh.rotation.set(

@@ -91,6 +91,9 @@ class InventoryItem(BaseModel):
     material: Material
     confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     bbox: list[float] | None = None
+    # Every detected instance of this item type (one box per physical object). Same-type detections are
+    # grouped into one inventory entry whose quantity is the count; ``bbox`` is the most confident instance.
+    instance_bboxes: list[list[float]] = Field(default_factory=list, max_length=50)
     quantity: int = Field(default=1, ge=1, le=50)
     dimensions_cm: Dimensions | None = None
     condition: Condition = "unknown"
@@ -110,6 +113,13 @@ class InventoryItem(BaseModel):
             raise ValueError("bbox must be 4 normalized coordinates in 0..1")
         if v[0] >= v[2] or v[1] >= v[3]:
             raise ValueError("bbox must satisfy x_min < x_max and y_min < y_max")
+        return v
+
+    @field_validator("instance_bboxes")
+    @classmethod
+    def _instances(cls, v: list[list[float]]) -> list[list[float]]:
+        for b in v:
+            cls._bbox(b)
         return v
 
     @field_validator("condition_flags")

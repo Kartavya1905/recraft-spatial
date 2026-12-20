@@ -22,6 +22,7 @@ class ImageAnalysis(BaseModel):
     height: int
     inference_ms: int | None
     detections: int
+    groups: int | None = None  # inventory entries after grouping same-type detections
     created_at: str
     note: str | None = None
 
@@ -33,6 +34,17 @@ class BuildConfirmation(BaseModel):
     units_reused: int
     note: str | None = None
     photo_checked: bool = False
+
+
+class RoomScan(BaseModel):
+    """How the room/space was captured. Surfaces themselves are stored in ProjectState.surfaces."""
+    model_config = ConfigDict(extra="forbid")
+    method: Literal["webxr_planes", "webxr_hit_test", "camera_360", "manual"]
+    coverage_deg: int = Field(default=0, ge=0, le=360)
+    planes_detected: int = Field(default=0, ge=0, le=500)
+    frames_captured: int = Field(default=0, ge=0, le=72)
+    created_at: str | None = None
+    note: str | None = Field(default=None, max_length=280)
 
 
 class ProjectState(BaseModel):
@@ -54,6 +66,7 @@ class ProjectState(BaseModel):
     selected_design_id: str | None = None
     builds: list[BuildConfirmation] = Field(default_factory=list)
     uses_demo_data: bool = False
+    room_scan: RoomScan | None = None
 
 
 # ----------------------------------------------------------------------------- requests
@@ -102,7 +115,8 @@ class ContextUpdate(BaseModel):
     tools: list[str] | None = Field(default=None, max_length=10)
     supplies: list[str] | None = Field(default=None, max_length=10)
     jurisdiction_id: str | None = Field(default=None, max_length=40)
-    surfaces: list[SpatialConstraint] | None = Field(default=None, max_length=8)
+    surfaces: list[SpatialConstraint] | None = Field(default=None, max_length=16)
+    room_scan: RoomScan | None = None
 
 
 class GenerateRequest(BaseModel):
@@ -126,3 +140,14 @@ class ConfirmBuildRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     design_id: str = Field(pattern=r"^design_[0-9a-f]{10}$")
     note: str | None = Field(default=None, max_length=280)
+
+
+class RestyleRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    finish: str = Field(pattern=r"^[a-z_]{1,30}$")
+
+
+class RoomPlanRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    goal: str | None = Field(default=None, max_length=40)
+    max_designs: int = Field(default=6, ge=1, le=8)

@@ -6,6 +6,7 @@ import { STEPS, type Step, useStudio } from "@/lib/store";
 import { DemoBadge, ErrorBanner, Spinner } from "@/components/ui";
 import CaptureStep from "./CaptureStep";
 import InspectStep from "./InspectStep";
+import RoomStep from "./RoomStep";
 import DesignStep from "./DesignStep";
 import PlaceStep from "./PlaceStep";
 import BuildStep from "./BuildStep";
@@ -16,7 +17,7 @@ const ActCtx = createContext<{ act: Act; busy: string | null }>({ act: async () 
 export const useAct = () => useContext(ActCtx);
 
 const LABELS: Record<Step, string> = {
-  capture: "Capture", inspect: "Inspect", design: "Design", place: "Place", build: "Build", sort: "Sort",
+  capture: "Capture", inspect: "Inspect", room: "Room", design: "Design", place: "Place", build: "Build", sort: "Sort",
 };
 
 export default function StudioApp() {
@@ -127,6 +128,7 @@ export default function StudioApp() {
             <>
               {s.step === "capture" && <CaptureStep />}
               {s.step === "inspect" && <InspectStep />}
+              {s.step === "room" && <RoomStep />}
               {s.step === "design" && <DesignStep />}
               {s.step === "place" && <PlaceStep />}
               {s.step === "build" && <BuildStep />}

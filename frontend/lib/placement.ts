@@ -1,10 +1,20 @@
 /** Client-side check of a manual placement on a measured surface (cm). The server evaluates the best orientation. */
 import type { DesignSpec, Surface } from "./schemas";
 
-export type Placement = { x: number; z: number; rot: 0 | 90 }; // cm offsets from surface centre
+// cm offsets from the surface centre; for a wall, y is the height of the piece's centre above the floor
+export type Placement = { x: number; z: number; rot: 0 | 90; y?: number };
 export const TOP_CLEARANCE_CM = 2;
 
 export function placementFits(spec: DesignSpec, s: Surface, p: Placement) {
+  if (s.surface_type === "wall") {
+    const { width: w, depth: d, height: h } = spec.dimensions_cm;
+    const c = s.clearance_cm, floor = s.height_from_floor_cm ?? 0;
+    const y = p.y ?? floor + s.available_height_cm / 2;
+    const inX = Math.abs(p.x) + w / 2 + c <= s.available_width_cm / 2 + 1e-6;
+    const inZ = d <= s.available_depth_cm + 1e-6;
+    const inH = y - h / 2 >= floor - 0.05 && y + h / 2 + TOP_CLEARANCE_CM <= floor + s.available_height_cm + 0.05;
+    return { ok: inX && inZ && inH, inX, inZ, inH, w, d };
+  }
   const w = p.rot === 90 ? spec.dimensions_cm.depth : spec.dimensions_cm.width;
   const d = p.rot === 90 ? spec.dimensions_cm.width : spec.dimensions_cm.depth;
   const c = s.clearance_cm;

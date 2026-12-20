@@ -81,12 +81,21 @@ def update_context(state: ProjectState, upd: ContextUpdate) -> ProjectState:
         state.jurisdiction_id = upd.jurisdiction_id or None
     if upd.surfaces is not None:
         surfaces = []
-        for i, s in enumerate(upd.surfaces):
-            surfaces.append(s.model_copy(update={"surface_id": s.surface_id or f"surface_{i + 1}"}))
+        taken = {s.surface_id for s in upd.surfaces if s.surface_id}
+        n = 0
+        for s in upd.surfaces:
+            sid = s.surface_id
+            while not sid:
+                n += 1
+                sid = f"surface_{n}" if f"surface_{n}" not in taken else None
+            taken.add(sid)
+            surfaces.append(s.model_copy(update={"surface_id": sid}))
         ids = [s.surface_id for s in surfaces]
         if len(ids) != len(set(ids)):
             raise BadRequest("DUPLICATE_SURFACE", "Surface ids must be unique.")
         state.surfaces = surfaces
+    if upd.room_scan is not None:
+        state.room_scan = upd.room_scan.model_copy(update={"created_at": upd.room_scan.created_at or now()})
     if changed_plan:
         mark_plan_changed(state)
     return state
@@ -133,14 +142,15 @@ def reuse_ideas(state: ProjectState, design: DesignCandidate | None) -> dict[str
     p = pools(units)
     membership = {
         "cups": ["desk_organizer", "stationery_holder"], "jars": ["jar_storage"], "boxes": ["desk_organizer", "shelf_insert"],
-        "pots": ["planter"], "trays": ["planter"],
+        "pots": ["planter"], "trays": ["planter"], "vases": ["bottle_vases"], "hang": ["wall_garden"],
+        "lanterns": ["jar_lanterns"],
     }
     for pool, members in p.items():
         for u in members:
             it = next(i for i in state.inventory if i.id == u.item_id)
             if it.quantity - used.get(it.id, 0) <= 0:
                 continue
-            names = [RECIPES[r].name for r in membership[pool] if not design or r != design.recipe_type]
+            names = [RECIPES[r].name for r in membership.get(pool, []) if not design or r != design.recipe_type]
             out.setdefault(it.id, [])
             for n in names:
                 if n not in out[it.id]:

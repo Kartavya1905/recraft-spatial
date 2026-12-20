@@ -95,8 +95,9 @@ SCENARIOS: list[Scenario] = [
              expect={"never_uses": ["obj_001"]}),
     Scenario("s15", "Missing dimensions", [item(1, "plastic_bottle", 3, None), item(2, "cardboard_box", 1, None)],
              expect={"max_candidates": 0}),
-    Scenario("s16", "Missing scissors", BASE, tools={"pencil"}, expect={"max_candidates": 1, "no_recipe": [
-             "desk_organizer", "stationery_holder", "shelf_insert", "planter"]}),
+    Scenario("s16", "Missing scissors: only no-cut designs remain", BASE, tools={"pencil"}, expect={
+             "min_candidates": 1, "no_recipe": ["desk_organizer", "stationery_holder", "shelf_insert", "planter",
+                                               "wall_garden"]}),
     Scenario("s17", "Box too small for a 6-cup tray", [can(1, 6), item(2, "cardboard_box", 1, BOX(10, 8, 5))],
              expect={"no_recipe": ["desk_organizer"]}),
     Scenario("s18", "Large inventory stays within quantities", [can(1, 5), item(2, "plastic_bottle", 4, CYL(6.5, 22)),

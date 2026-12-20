@@ -173,6 +173,8 @@ class Recipe:
     supports_redesign: bool
     param_grid: Callable[[dict[str, list[Unit]]], list[dict]]
     build: Callable[[dict[str, list[Unit]], dict], Built]
+    mount: str = "surface"  # "surface" (stands on a desk/table/shelf) or "wall" (hangs on a wall)
+    decorative: bool = False
 
 
 def pools(units: list[Unit]) -> dict[str, list[Unit]]:
@@ -182,6 +184,12 @@ def pools(units: list[Unit]) -> dict[str, list[Unit]]:
         "boxes": [u for u in units if u.label == "cardboard_box" and u.dims.shape == "box"],
         "pots": [u for u in units if u.label in ("plastic_bottle", "metal_can", "glass_jar") and cyl_ok(u, 5, 14, 7)],
         "trays": [u for u in units if u.label == "plastic_container" and u.dims.shape == "box"],
+        # Whole bottles/jars used uncut as vases (glass is never cut).
+        "vases": [u for u in units if u.label in ("plastic_bottle", "glass_bottle", "glass_jar")
+                  and cyl_ok(u, 4, 13, 10)],
+        # Plastic bottles only: they are cut open on one side to hang as planters. Never glass.
+        "hang": [u for u in units if u.label == "plastic_bottle" and cyl_ok(u, 5, 12, 18)],
+        "lanterns": [u for u in units if u.label == "glass_jar" and cyl_ok(u, 5, 14, 7)],
     }
 
 
@@ -464,25 +472,211 @@ def _shelf_build(p: dict[str, list[Unit]], params: dict) -> Built:
                  description=f"A {w:.0f}×{d:.0f}×{h:.0f} cm cardboard organizer with {k} compartments.")
 
 
+# 6. Decorative bottle vase set -----------------------------------------------------------------
+
+DECOR_FINISHES = ("paint_sage", "twine", "natural")
+
+
+def _vase_grid(p: dict[str, list[Unit]]) -> list[dict]:
+    out = []
+    for n in range(min(5, len(p["vases"])), 1, -1):
+        for layout in ("row", "cluster"):
+            if layout == "cluster" and n < 3:
+                continue
+            for finish in DECOR_FINISHES:
+                out.append({"modules": n, "layout": layout, "finish": finish})
+    return out
+
+
+def _vase_build(p: dict[str, list[Unit]], params: dict) -> Built:
+    n = int(params["modules"])
+    if len(p["vases"]) < n:
+        raise Infeasible("NOT_ENOUGH_UNITS", f"Needs {n} whole bottles or jars; {len(p['vases'])} eligible.")
+    vases = sorted(p["vases"], key=lambda u: (-u.dims.height, u.item_id, u.unit))[:n]
+    # Tallest in the middle reads as a composed arrangement.
+    order = sorted(range(n), key=lambda i: abs(i - (n - 1) / 2))
+    arranged: list[Unit] = [vases[0]] * n
+    for rank, slot in enumerate(order):
+        arranged[slot] = vases[rank]
+    pf = PartFactory()
+    gap = 2.0
+    if params["layout"] == "cluster":
+        maxd = max(u.dims.diameter or 0 for u in arranged)
+        back = arranged[: (n + 1) // 2]
+        front = arranged[(n + 1) // 2:]
+        rows = [(back, -(maxd + gap) / 2), (front, (maxd + gap) / 2)]
+    else:
+        rows = [(arranged, 0.0)]
+    for row, z in rows:
+        widths = [u.dims.diameter or 0 for u in row]
+        total = sum(widths) + gap * (len(row) - 1)
+        x = -total / 2
+        for u, w in zip(row, widths):
+            x += w / 2
+            pf.add(name=f"Vase ({u.name})", role="vase", source_object_id=u.item_id, source_unit=u.unit,
+                   geometry_type="cylinder", dimensions_cm={"diameter": w, "height": u.dims.height},
+                   position_cm=(round(x, 3), round(u.dims.height / 2, 3), round(z, 3)),
+                   material="glass" if u.material == "glass" else "plastic", open_top=True)
+            x += w / 2 + gap
+    glass = any(u.material == "glass" for u in vases)
+    steps = [
+        BuildStep(n=1, text="Soak the bottles/jars in warm soapy water and peel off the labels; dry completely."),
+        BuildStep(n=2, text="Arrange them with the tallest in the middle, 2 cm apart."),
+        BuildStep(n=3, text="Add dried stems, grasses or a single fresh flower with a little water."),
+    ]
+    return Built(parts=pf.parts, units=vases, steps=steps, tools=[], supplies={},
+                 safety_notes=(["Glass is used whole and uncut. Never cut or drill glass bottles."] if glass else [])
+                 + ["Decorative only; keep fresh-flower water topped up and away from electronics."],
+                 name=f"{n}-piece bottle vase set" + (" (cluster)" if params["layout"] == "cluster" else ""),
+                 description=f"{n} cleaned bottles and jars turned into a matching set of bud vases.")
+
+
+# 7. Hanging bottle wall garden --------------------------------------------------------------
+
+def _wall_grid(p: dict[str, list[Unit]]) -> list[dict]:
+    out = []
+    for n in range(min(6, len(p["hang"])), 1, -1):
+        for cols in (1, 2):
+            if cols == 2 and (n < 4 or n % 2):
+                continue
+            for finish in ("paint_terracotta", "paint_white", "natural"):
+                out.append({"modules": n, "columns": cols, "finish": finish})
+    return out
+
+
+ROW_GAP = 12.0  # cm of cord between hanging bottles (room for the plant to grow)
+TOP_CORD = 10.0  # cm of cord above the top bottle up to the hook
+
+
+def _wall_build(p: dict[str, list[Unit]], params: dict) -> Built:
+    n, cols = int(params["modules"]), int(params["columns"])
+    if len(p["hang"]) < n:
+        raise Infeasible("NOT_ENOUGH_UNITS", f"Needs {n} plastic bottles (18 cm or taller); {len(p['hang'])} eligible.")
+    bottles = sorted(p["hang"], key=lambda u: (-u.dims.height, u.item_id, u.unit))[:n]
+    rows = n // cols
+    length = max(u.dims.height for u in bottles)
+    maxd = max(u.dims.diameter or 0 for u in bottles)
+    col_gap = 8.0
+    pf = PartFactory()
+    total_h = rows * maxd + (rows - 1) * ROW_GAP + TOP_CORD
+    for c in range(cols):
+        cx = (c - (cols - 1) / 2) * (length + col_gap)
+        for r in range(rows):
+            u = bottles[c * rows + r]
+            d = u.dims.diameter or 0
+            y = (rows - 1 - r) * (maxd + ROW_GAP) + d / 2
+            pf.add(name=f"Hanging planter {c * rows + r + 1} ({u.name})", role="hanging_pot",
+                   source_object_id=u.item_id, source_unit=u.unit, geometry_type="cylinder",
+                   dimensions_cm={"diameter": d, "height": u.dims.height}, position_cm=(round(cx, 3), round(y, 3), 0.0),
+                   rotation_deg=(0.0, 0.0, 90.0), material="plastic")
+            pf.add(name=f"Plant {c * rows + r + 1} (placeholder size)", role="plant", source_object_id=None,
+                   geometry_type="cylinder", dimensions_cm={"diameter": round(min(d, u.dims.height * 0.5), 2), "height": 6.0},
+                   position_cm=(round(cx, 3), round(y + d / 2 + 3.0 - 1.0, 3), 0.0), material="plant")
+        for side in (-1, 1):
+            x = cx + side * (length / 2 - 2.0)
+            pf.add(name=f"Cord (column {c + 1}, {'left' if side < 0 else 'right'})", role="cord", source_object_id=None,
+                   geometry_type="box", dimensions_cm={"width": 0.4, "depth": 0.4, "height": round(total_h, 2)},
+                   position_cm=(round(x, 3), round(total_h / 2, 3), 0.0), material="cord")
+    steps = [
+        BuildStep(n=1, text="Wash and dry the bottles; keep the caps on."),
+        BuildStep(n=2, text=f"Lay each bottle on its side and cut a window about {round(length * 0.6)} × "
+                            f"{round(maxd * 0.6)} cm in the upper side.",
+                  caution="Pierce plastic carefully with the scissors tip; adult supervision recommended."),
+        BuildStep(n=3, text="Poke 3 small drainage holes in the underside of each bottle."),
+        BuildStep(n=4, text="Pierce two holes near each end and thread the cords through, tying a knot under every "
+                            f"bottle so they hang {ROW_GAP:.0f} cm apart."),
+        BuildStep(n=5, text="Fill with potting soil and plant small trailing plants or herbs."),
+        BuildStep(n=6, text="Hang each cord pair from wall hooks and water with a spray bottle.",
+                  caution="Use hooks rated for at least 5 kg; check the wall type first."),
+    ]
+    return Built(parts=pf.parts, units=bottles, steps=steps, tools=["scissors", "ruler"],
+                 supplies={"cord": "Hangs the bottles", "wall_hooks": "Hold the cords on the wall",
+                           "potting_soil": "Growing medium"},
+                 extra_needed={"plant_cutting": "Small trailing plants, herbs or cuttings"},
+                 safety_notes=["Plastic bottles only; never hang glass.",
+                               "Do not hang above beds, sofas, doorways or electrical outlets.",
+                               "Wet soil is heavy (about 0.5 kg per bottle): use hooks rated for the total load."],
+                 name=f"{n}-bottle hanging wall garden" + (f" ({cols} columns)" if cols > 1 else ""),
+                 description=f"{n} plastic bottles hung on cords as a vertical garden for a wall.")
+
+
+# 8. Jar lanterns -----------------------------------------------------------------------------
+
+def _lantern_grid(p: dict[str, list[Unit]]) -> list[dict]:
+    out = []
+    for n in range(min(4, len(p["lanterns"])), 0, -1):
+        for finish in ("twine", "paint_white", "natural"):
+            out.append({"modules": n, "finish": finish})
+    return out
+
+
+def _lantern_build(p: dict[str, list[Unit]], params: dict) -> Built:
+    n = int(params["modules"])
+    if len(p["lanterns"]) < n:
+        raise Infeasible("NOT_ENOUGH_UNITS", f"Needs {n} glass jars; {len(p['lanterns'])} eligible.")
+    jars = sorted(p["lanterns"], key=lambda u: (-u.dims.height, u.item_id, u.unit))[:n]
+    pf = PartFactory()
+    gap = 3.0
+    widths = [u.dims.diameter or 0 for u in jars]
+    x = -(sum(widths) + gap * (n - 1)) / 2
+    for i, (u, w) in enumerate(zip(jars, widths)):
+        x += w / 2
+        pf.add(name=f"Lantern {i + 1} ({u.name})", role="lantern", source_object_id=u.item_id, source_unit=u.unit,
+               geometry_type="cylinder", dimensions_cm={"diameter": w, "height": u.dims.height},
+               position_cm=(round(x, 3), round(u.dims.height / 2, 3), 0.0), material="glass", open_top=True)
+        pf.add(name=f"LED tea light {i + 1}", role="light", source_object_id=None, geometry_type="cylinder",
+               dimensions_cm={"diameter": 3.8, "height": 1.5}, position_cm=(round(x, 3), 1.25, 0.0), material="led")
+        x += w / 2 + gap
+    steps = [
+        BuildStep(n=1, text="Remove labels and wash the jars; dry fully."),
+        BuildStep(n=2, text="Place one battery LED tea light in each jar and arrange them in a row."),
+    ]
+    return Built(parts=pf.parts, units=jars, steps=steps, tools=[], supplies={},
+                 extra_needed={"led_tealight": "Battery LED tea lights (one per jar)"},
+                 safety_notes=["Use battery LED lights only. Never put candles in decorated or twine-wrapped jars.",
+                               "Glass is used whole and uncut."],
+                 name=f"{n}-jar lantern set", description=f"{n} glass jars made into soft LED lanterns.")
+
+
 RECIPES: dict[str, Recipe] = {r.type: r for r in [
     Recipe("desk_organizer", "Cardboard desk organizer",
            "Cardboard tray with upcycled can/bottle/tube cups.", "Holds pens, scissors and brushes on a desk.",
            {"organize_desk": 1.0, "decorate_bedroom": 0.5, "plant_holder": 0.1, "organize_kitchen": 0.5,
-            "storage_box": 0.6, "surprise": 0.8}, ("desk", "table", "shelf"), True, _org_grid, _org_build),
+            "storage_box": 0.6, "surprise": 0.8, "decorate_room": 0.2}, ("desk", "table", "shelf"), True, _org_grid,
+           _org_build),
     Recipe("jar_storage", "Clean-jar storage set",
            "Washed glass jars, optionally on a cardboard tray.", "Stores small dry items such as clips or cotton.",
            {"organize_desk": 0.6, "decorate_bedroom": 0.8, "plant_holder": 0.3, "organize_kitchen": 1.0,
-            "storage_box": 0.7, "surprise": 0.7}, ("shelf", "desk", "table"), True, _jar_grid, _jar_build),
+            "storage_box": 0.7, "surprise": 0.7, "decorate_room": 0.4}, ("shelf", "desk", "table"), True, _jar_grid,
+           _jar_build),
     Recipe("stationery_holder", "Modular stationery holder",
            "Tiered cups bound together into a compact holder.", "Sorts pens and tools by height.",
            {"organize_desk": 0.95, "decorate_bedroom": 0.5, "plant_holder": 0.1, "organize_kitchen": 0.4,
-            "storage_box": 0.4, "surprise": 0.7}, ("desk", "shelf"), True, _stat_grid, _stat_build),
+            "storage_box": 0.4, "surprise": 0.7, "decorate_room": 0.2}, ("desk", "shelf"), True, _stat_grid,
+           _stat_build),
     Recipe("planter", "Tabletop planter",
            "Upcycled pots for small ornamental plants.", "Brings a small plant to a desk or windowsill.",
            {"organize_desk": 0.3, "decorate_bedroom": 0.9, "plant_holder": 1.0, "organize_kitchen": 0.4,
-            "storage_box": 0.1, "surprise": 0.8}, ("table", "desk", "shelf"), True, _plant_grid, _plant_build),
+            "storage_box": 0.1, "surprise": 0.8, "decorate_room": 0.8}, ("table", "desk", "shelf"), True, _plant_grid,
+           _plant_build),
     Recipe("shelf_insert", "Cardboard shelf insert",
            "Compartment organizer cut from cardboard boxes.", "Separates papers and light items on a shelf.",
            {"organize_desk": 0.7, "decorate_bedroom": 0.5, "plant_holder": 0.1, "organize_kitchen": 0.7,
-            "storage_box": 1.0, "surprise": 0.7}, ("shelf", "drawer", "desk"), True, _shelf_grid, _shelf_build),
+            "storage_box": 1.0, "surprise": 0.7, "decorate_room": 0.1}, ("shelf", "drawer", "desk"), True, _shelf_grid,
+           _shelf_build),
+    Recipe("bottle_vases", "Bottle vase set",
+           "Whole cleaned bottles and jars arranged as bud vases.", "Decorates a table, shelf or windowsill.",
+           {"organize_desk": 0.2, "decorate_bedroom": 1.0, "plant_holder": 0.3, "organize_kitchen": 0.4,
+            "storage_box": 0.1, "surprise": 0.8, "decorate_room": 1.0}, ("table", "shelf", "desk"), True, _vase_grid,
+           _vase_build, decorative=True),
+    Recipe("wall_garden", "Hanging bottle wall garden",
+           "Plastic bottles hung on cords as a vertical garden.", "Turns a bare wall into a small green wall.",
+           {"organize_desk": 0.0, "decorate_bedroom": 0.8, "plant_holder": 0.9, "organize_kitchen": 0.5,
+            "storage_box": 0.0, "surprise": 0.7, "decorate_room": 1.0}, ("wall",), True, _wall_grid, _wall_build,
+           mount="wall", decorative=True),
+    Recipe("jar_lanterns", "Jar lantern set",
+           "Glass jars with battery LED tea lights.", "Soft accent lighting for a table or shelf.",
+           {"organize_desk": 0.1, "decorate_bedroom": 1.0, "plant_holder": 0.0, "organize_kitchen": 0.3,
+            "storage_box": 0.0, "surprise": 0.7, "decorate_room": 0.95}, ("table", "shelf"), True, _lantern_grid,
+           _lantern_build, decorative=True),
 ]}
