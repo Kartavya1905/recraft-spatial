@@ -1,0 +1,26 @@
+
+Running 21 tests using 1 worker
+
+  ok  1 [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 320x568 (9.9s)
+  ok  2 [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 375x812 (6.3s)
+  ok  3 [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 390x844 (7.3s)
+  ok  4 [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 430x932 (7.6s)
+  ok  5 [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 768x1024 (7.3s)
+  ok  6 [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 1280x800 (7.5s)
+  ok  7 [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 1440x900 (7.3s)
+  ok  8 [firefox] › tests\e2e\smoke.spec.ts:22:1 › C-01..C-06 landing, header and evaluation links (4.8s)
+  ok  9 [firefox] › tests\e2e\smoke.spec.ts:42:1 › C-10..C-16 capture: pickers, validation and manual entry (3.4s)
+  ok 10 [firefox] › tests\e2e\smoke.spec.ts:74:1 › C-17 demo inventory loads labelled demo data (3.3s)
+  ok 11 [firefox] › tests\e2e\smoke.spec.ts:82:1 › C-20..C-33 inspect: every inventory control changes the saved inventory (5.9s)
+  ok 12 [firefox] › tests\e2e\smoke.spec.ts:169:1 › C-40..C-47 room: manual surfaces are validated, edited, saved and removed (4.8s)
+  ok 13 [firefox] › tests\e2e\smoke.spec.ts:207:1 › C-50..C-60 design: goal, tools, finish, preview, GLB, room view (13.0s)
+  ok 14 [firefox] › tests\e2e\smoke.spec.ts:256:1 › C-55 tools: with no tools only zero-cut designs are offered (3.9s)
+  ok 15 [firefox] › tests\e2e\smoke.spec.ts:285:1 › C-61..C-70 place: spots, sliders, rotate, reset, redesign, AR fallback (6.9s)
+  ok 16 [firefox] › tests\e2e\smoke.spec.ts:315:1 › C-71..C-80 build and sort: steps, single confirmation, municipality, sources (6.2s)
+  ok 17 [firefox] › tests\e2e\smoke.spec.ts:342:1 › C-81..C-84 state: stale designs, refresh, new project (2.7s)
+  ok 18 [firefox] › tests\e2e\smoke.spec.ts:364:1 › C-85 a lost project starts a fresh one; an API outage keeps it and offers retry (1.3m)
+  ok 19 [firefox] › tests\e2e\smoke.spec.ts:379:1 › C-48..C-49 room capture methods: no camera / no AR gives a clear message, Back returns (2.5s)
+  ok 20 [firefox] › tests\e2e\smoke.spec.ts:396:1 › C-07 error banner: a failed action explains itself and Dismiss hides it (3.3s)
+  ok 21 [firefox] › tests\e2e\smoke.spec.ts:413:1 › C-18 live detection on a bundled sample photo runs the real model (3.5s)
+
+  21 passed (3.3m)

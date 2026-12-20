@@ -40,5 +40,5 @@ with the local API (OWLv2 enabled). Logs: `evidence/logs/final-*.log`.
 
 ## Production (live) runs
 
-See PRODUCTION_VERIFICATION.md. On the live site, Edge passed 13/16 and Firefox 0/2. Every failure is a defect fixed
-here but not yet deployed (D-01, D-04, D-05, D-07, D-08, D-11).
+See PRODUCTION_VERIFICATION.md. Before publishing, the live site passed Edge 13/16 and Firefox 0/2; every failure was
+a defect fixed here. After publishing (approval #8) the same suites pass in production: **Edge 25/25, Firefox 21/21**.

@@ -1,11 +1,11 @@
 # Final release report: QA release gate (2026-12-20)
 
-**Verdict: READY TO PUBLISH the audit fixes. PRODUCTION NOT YET VERIFIED with them.**
+**Verdict: RELEASED AND VERIFIED IN PRODUCTION** (Edge and Firefox). WebKit and physical devices: NOT TESTED.
 
-The committed code passes every gate that can run on this machine. The live site still runs the previous version,
-so all 10 fixed defects are still live there. The production runs directly confirmed 7 of them (D-01, D-04,
-D-05, D-07, D-08 and D-11 by E2E; D-12 is the same API code that `test_concurrency` reproduces). Publishing (FINAL_APPROVALS #8) needs the
-owner's approval. After that, re-run the production E2E listed in PRODUCTION_VERIFICATION.md.
+The code passes every gate that can run on this machine, and it is live. With the owner's approval (#8) it was
+published on 2026-12-20 at ~22:52 UTC: GitHub `ba999c2` deployed by Vercel, and the HF Space pinned to `85a92d3`. After
+publishing, the full E2E suite passes against production: Edge 25/25 (including a real photo through real OWLv2) and
+Firefox 21/21. The lost-update fix (D-12) was re-checked on the live API.
 
 ## Gate
 
@@ -25,7 +25,7 @@ owner's approval. After that, re-run the production E2E listed in PRODUCTION_VER
 | Production headers / CSP / HSTS | **PASS** | SECURITY_PERFORMANCE.md |
 | Production CORS | **PASS with accepted P3** | D-09 (platform proxy; no credentials, token auth) |
 | Published one-bottle fix (#7) live | **PASS** | Production E2E 4/4 incl. real photo detection |
-| Audit fixes live in production | **FAIL (not deployed)** | Production E2E: Edge 13/16, Firefox 0/2; each failure maps to a fixed defect |
+| Audit fixes live in production | **PASS** | Published with owner approval (#8). Production E2E after publishing: Edge 25/25, Firefox 21/21 (before: Edge 13/16, Firefox 0/2) |
 | Physical Android WebXR AR | **NOT TESTED** | No device used; no camera video was simulated as AR |
 | Physical iPhone Safari / Quick Look | **NOT TESTED** | No device used |
 | Real camera 360° capture | **NOT TESTED** | Only the denied-camera path is tested |
@@ -41,7 +41,7 @@ owner's approval. After that, re-run the production E2E listed in PRODUCTION_VER
 
 ## Approvals needed (collected here; none is blocking local work)
 
-1. **FINAL_APPROVALS #8: publish the audit fixes.** Push `main` (Vercel redeploys) and pin the HF Space to the new
+1. **DONE: FINAL_APPROVALS #8 (published 2026-12-20 ~22:52 UTC, verified above).** Was: publish the audit fixes. Push `main` (Vercel redeploys) and pin the HF Space to the new
    commit. Category 3: changes the live public app.
 2. **Optional: run WebKit in Docker.** Start Docker Desktop (this also restarts the other local stacks) and pull
    `mcr.microsoft.com/playwright:v1.66.0-noble` (~2 GB) to run the 21 WebKit tests. No cost; it's a download and

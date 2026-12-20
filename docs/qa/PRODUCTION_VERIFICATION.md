@@ -2,8 +2,18 @@
 
 Live system: frontend https://recraft-spatial.vercel.app (Vercel, commit `7f8d969`), API
 https://kartavya19-recraft-spatial-api.hf.space (HF ZeroGPU Space pinned to `977aea3`, same backend code).
-**The audit fixes are not deployed.** Everything below describes what is live today, tested from a laptop over the
-public internet. Logs: `evidence/logs/e2e-production-*.log`.
+Sections 2–3 were run **before** the audit fixes were deployed; section 0 is the check **after** publishing them.
+All runs went from a laptop over the public internet. Logs: `evidence/logs/e2e-production-*.log`.
+
+## 0. Audit fixes published (approval #8): VERIFIED LIVE
+
+| Check | How | Result |
+|---|---|---|
+| Vercel deployed `ba999c2` | GitHub commit status "Vercel: Deployment has completed" | PASS |
+| Space pinned to `85a92d3` | `raw/main/space_app.py` shows the new `REF`; runtime RUNNING, health 200 | PASS |
+| D-12 live | 5 rounds of two simultaneous edits on the live API: both kept every time (old API lost 14/15 locally) | PASS |
+| Full E2E, Edge, production | demo workflow, 7 viewports, one bottle on a phone with a **real photo + real OWLv2**, no-WebGL, 14 smoke tests | **25/25 PASS** (`e2e-production-after-edge.log`) |
+| Full E2E, Firefox, production | 7 viewports (fails on any console error, so D-11 is covered) + 14 smoke tests | **21/21 PASS** (`e2e-production-after-firefox.log`) |
 
 ## 1. One-bottle fix publish (approval #7): VERIFIED LIVE
 
@@ -50,7 +60,7 @@ No sideways overflow and no other errors were reported on either page set.
 - Physical phones (Android WebXR AR, iPhone Safari / Quick Look): **NOT TESTED**.
 - WebKit: **NOT TESTED** (blocked locally by Smart App Control).
 - Load / rate limits: not exercised on purpose (shared free Space).
-- **The audit fixes themselves: NOT VERIFIED IN PRODUCTION.** They pass locally against a production build (see
+- ~~Audit fixes not verified in production~~: verified after publishing (section 0). Original note: They pass locally against a production build (see
   REGRESSION_RESULTS.md) and go live only after FINAL_APPROVALS #8 (push `main`, then pin the Space to the new commit). The failing tests above are the
   production check to re-run after that push:
   `E2E_BASE_URL=https://recraft-spatial.vercel.app npx playwright test --project=edge` and
