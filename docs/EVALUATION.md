@@ -4,7 +4,7 @@ Every number here comes from code in this repository. You can reproduce it:
 
 ```bash
 cd backend
-.venv/Scripts/python.exe -m pytest -q                           # 57 unit + API tests
+.venv/Scripts/python.exe -m pytest -q                           # 68 unit + API tests
 cd .. && backend/.venv/Scripts/python.exe scripts/evaluation/eval_vision.py --n 150   # vision metrics
 # design / redesign / disposal suites run live at GET /api/v1/evaluation/summary and on /evaluation
 ```

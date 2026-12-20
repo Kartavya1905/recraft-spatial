@@ -169,11 +169,10 @@ export default function PlaceStep() {
 
               <div className="card space-y-3 p-4">
                 <h3 className="text-sm font-semibold">See it in your real room</h3>
-                {best?.anchor ? <ArPlacer spec={design.spec} rec={best} />
-                  : <p className="text-xs text-muted">AR auto-placement needs a recommended spot that fits.</p>}
+                <ArPlacer key={design.design_id} design={design} rec={best} saved={(best && surfaces.find((x) => x.surface_id === best.surface_id)) || active} />
                 <details>
-                  <summary className="cursor-pointer text-xs text-muted">Quick AR (place it anywhere by hand)</summary>
-                  <div className="mt-2"><ArLauncher spec={design.spec} onState={setArState} /></div>
+                  <summary className="cursor-pointer text-xs text-muted">Quick AR viewer (model-viewer: place by hand, no fit check)</summary>
+                  <div className="mt-2"><ArLauncher spec={design.spec} mount={design.mount === "wall" ? "wall" : "surface"} onState={setArState} /></div>
                 </details>
               </div>
             </div>
@@ -213,7 +212,8 @@ export default function PlaceStep() {
               {evaluation && evaluation.surface_id === surfaceId && !mismatch && (
                 <div className={`card space-y-2 p-4 ${evaluation.fits ? "border-leaf/40" : "border-danger/40"}`} data-testid="fit-result">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-semibold">{evaluation.fits ? `Fits ${evaluation.surface_name}` : `Does not fit ${evaluation.surface_name}`}</h3>
+                    <h3 className="font-semibold">{evaluation.fits ? `Fits ${evaluation.surface_name}` : `Does not fit ${evaluation.surface_name}`}
+                      {evaluation.provisional && <span className="chip ml-2 bg-amber-soft text-amber" title={`Not measured: ${evaluation.unverified.join(", ")}`}>provisional</span>}</h3>
                     {evaluation.fits && !wall && <span className="text-xs text-muted">best orientation: {evaluation.rotation_deg}°</span>}
                   </div>
                   {evaluation.violations.map((v) => (

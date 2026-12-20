@@ -11,9 +11,10 @@ type ModelViewerEl = HTMLElement & { canActivateAR?: boolean; activateAR?: () =>
 /**
  * Real camera AR through <model-viewer>: WebXR (Android Chrome + ARCore) with hit-test surface placement.
  * ar-scale="fixed" keeps the model at true physical size (the GLB is in metres).
- * iOS Quick Look is offered by model-viewer only where it works; it has not been tested on a device.
+ * iOS Quick Look is offered by model-viewer only where it works (it converts the GLB to USDZ on the device); it has not
+ * been tested on an iPhone, and Quick Look has none of the live plane / depth / fit checks of the WebXR placer.
  */
-export default function ArLauncher({ spec, onState }: { spec: DesignSpec; onState?: (s: ArState) => void }) {
+export default function ArLauncher({ spec, mount = "surface", onState }: { spec: DesignSpec; mount?: "surface" | "wall"; onState?: (s: ArState) => void }) {
   const ref = useRef<ModelViewerEl | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [state, setState] = useState<ArState>("checking");
@@ -61,8 +62,8 @@ export default function ArLauncher({ spec, onState }: { spec: DesignSpec; onStat
 
   const msg: Record<ArState, string> = {
     checking: "Checking this device for AR support...",
-    supported: "AR is available. Tap the button, move the phone to find your surface, then tap to place the model at real size.",
-    unsupported: "This browser/device cannot start camera AR (needs Android Chrome with Google Play Services for AR, or iOS Safari Quick Look). Use the 3D room preview instead.",
+    supported: "AR viewer available: place the model by hand at real size. For surface detection and fit checks use live AR above.",
+    unsupported: "This browser/device cannot start camera AR (needs Android Chrome with Google Play Services for AR, or iOS Safari Quick Look, untested). Use the 3D room preview instead.",
     insecure: "Camera AR needs HTTPS. Open the deployed (HTTPS) app on your phone.",
     error: "Could not prepare the 3D model for AR.",
   };
@@ -78,7 +79,7 @@ export default function ArLauncher({ spec, onState }: { spec: DesignSpec; onStat
             ar=""
             ar-modes="webxr quick-look"
             ar-scale="fixed"
-            ar-placement="floor"
+            ar-placement={mount === "wall" ? "wall" : "floor"}
             camera-controls=""
             touch-action="pan-y"
             shadow-intensity="0.8"

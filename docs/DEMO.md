@@ -16,7 +16,7 @@ Record at 1280×800 or larger, with the browser zoom at 100%. Start the backend 
 | 2:40–2:50 | Evaluation page | "And it's measured: 25 of 25 design scenarios, zero safety or quantity violations, 4 of 4 redesign cases, and real detection mAP on TACO, 0.30 with no fine-tuning." |
 
 ## Phone segment (strongly recommended, and test it first)
-Open https://recraft-spatial.vercel.app on an Android phone with Chrome and Google Play Services for AR. Room → **360° AR room scan** → turn slowly once (coloured outlines show measured surfaces) → Finish. Then Find the best decorations → pick one → Place → **Place it in my room (AR, auto-snap)**. Record 10–15 s of each with the phone's screen recorder. These flows are untested on a device: if they misbehave, use the desktop flow and say AR is untested.
+Open https://recraft-spatial.vercel.app on an Android phone with Chrome and Google Play Services for AR. Room → **AR room scan** → turn slowly (faint outlines show measured surfaces) → Review → confirm types → Add. Then Find the best decorations → pick one → Place → **Place it in my room (live AR)** → tap to place → walk around → Check fit. The full checklist is in docs/SPATIAL_AR.md. Record 10–15 s of each with the phone's screen recorder. These flows are untested on a device: if they misbehave, use the desktop flow and say AR is untested.
 
 ## Raw footage helper
 `npx playwright test --config playwright.video.config.ts` in `frontend/` records the full demo flow at a readable pace into `frontend/test-results/` (WebM). It is useful as b-roll if live recording goes wrong.

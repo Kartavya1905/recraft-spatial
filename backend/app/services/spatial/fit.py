@@ -53,8 +53,11 @@ def evaluate_fit(design_id: str, dims: DimsCM, c: SpatialConstraint, recipe_type
         warnings.append("Not designed for floor placement; keep out of walkways.")
     if c.measurement_source == "user_estimate":
         warnings.append("Surface size is an estimate. Measure before building.")
+    unverified = unverified_dimensions(c)
     if c.measurement_source == "ar_scan":
         warnings.append("Size measured by the AR scan (usually within a few cm). Check with a tape before cutting.")
+    if unverified:
+        warnings.append(f"Not measured: {', '.join(unverified)} (estimated). This fit is provisional until you confirm it.")
     if c.surface_type == "wall":
         warnings.append("Wall-hung: check the wall type and use hooks rated for the load.")
     if recipe_type == "planter" and c.surface_type in ("shelf", "drawer"):
@@ -69,4 +72,13 @@ def evaluate_fit(design_id: str, dims: DimsCM, c: SpatialConstraint, recipe_type
     return PlacementEvaluation(
         design_id=design_id, surface_id=c.surface_id, surface_name=c.name, fits=fits, rotation_deg=rot,  # type: ignore[arg-type]
         footprint_cm=fp, violations=viol, margins_cm=margins, warnings=warnings, score=round(score, 1),
+        provisional=bool(unverified) or c.measurement_source == "user_estimate", unverified=unverified,
     )
+
+
+def unverified_dimensions(c: SpatialConstraint) -> list[str]:
+    """Dimensions the fit depends on that nobody measured or confirmed (in width, depth, height order)."""
+    src = c.dimension_sources or {}
+    names = {"width": "free width", "depth": "stick-out depth" if c.surface_type == "wall" else "depth",
+             "height": "free height" if c.surface_type != "wall" else "free wall height"}
+    return [names[k] for k in ("width", "depth", "height") if src.get(k) in ("estimated", "unknown")]

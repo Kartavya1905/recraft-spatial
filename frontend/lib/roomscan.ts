@@ -136,6 +136,7 @@ export function planesToSurfaces(planes: MeasuredPlane[], max = 10): Surface[] {
         available_width_cm: clamp(cm(p.widthM), 2, 1000), available_height_cm: clamp(cm(p.heightM), 2, 400),
         available_depth_cm: 25, clearance_cm: 2, measurement_source: "ar_scan",
         height_from_floor_cm: clamp(cm(p.bottomY), 0, 400), scan_position_m: round3(p.centre), scan_yaw_deg: p.yawDeg,
+        dimension_sources: { width: "measured", depth: "estimated", height: "measured", elevation: "measured" },
       });
     } else {
       // Free height above a horizontal plane is unknown from planes alone: use a cautious default.
@@ -145,6 +146,7 @@ export function planesToSurfaces(planes: MeasuredPlane[], max = 10): Surface[] {
         available_width_cm: clamp(cm(p.widthM), 2, 1000), available_depth_cm: clamp(cm(p.depthM), 2, 1000),
         available_height_cm: free, clearance_cm: 1, measurement_source: "ar_scan",
         height_from_floor_cm: clamp(cm(p.bottomY), 0, 400), scan_position_m: round3(p.centre), scan_yaw_deg: p.yawDeg,
+        dimension_sources: { width: "measured", depth: "measured", height: "estimated", elevation: "measured" },
       });
     }
   }
@@ -152,7 +154,7 @@ export function planesToSurfaces(planes: MeasuredPlane[], max = 10): Surface[] {
 }
 
 /** A surface from two points the user marked on it (hit-test only devices): the span between them is the width. */
-export function surfaceFromMarks(a: Vec3, b: Vec3, vertical: boolean, floorY: number, n: number): Surface {
+export function surfaceFromMarks(a: Vec3, b: Vec3, vertical: boolean, floorY: number, n: number, floorMeasured = true): Surface {
   const span = Math.hypot(b[0] - a[0], b[2] - a[2]);
   const mid: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
   const yaw = Math.round((Math.atan2(b[0] - a[0], b[2] - a[2]) * 180) / Math.PI);
@@ -165,6 +167,9 @@ export function surfaceFromMarks(a: Vec3, b: Vec3, vertical: boolean, floorY: nu
     clearance_cm: vertical ? 2 : 1, measurement_source: "ar_scan",
     height_from_floor_cm: clamp(Math.round(h * 10) / 10, 0, 400), scan_position_m: round3(mid),
     scan_yaw_deg: vertical ? yaw + 90 : yaw,
+    // Only the span between the two taps is measured; depth and free height are defaults for the user to check.
+    dimension_sources: { width: "measured", depth: "estimated", height: "estimated", elevation: floorMeasured ? "measured" : "estimated" },
+    category_confidence: vertical ? 0.6 : 0.4,
   };
 }
 

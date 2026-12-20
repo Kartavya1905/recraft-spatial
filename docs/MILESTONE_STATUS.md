@@ -17,11 +17,12 @@ The original gate plan (merged in pairs, wait for NEXT) was replaced on 2026-12-
 | M8 Full workflow | PASS | Playwright E2E 2/2 on the production build |
 | M9 Quality, security, evaluation | PASS | ruff, eslint, tsc, npm audit and pip-audit clean; `SECURITY.md`; secret scan clean |
 | M10 Deployment and demo | PASS (video pending) | Live: recraft-spatial.vercel.app + HF ZeroGPU Space; E2E 2/2 against production (`DEPLOYMENT.md`); video still to record |
-| M12 Room decoration (owner request 2026-12-20) | PASS (desktop) / phone untested | Grouped detections with +/- and size split; Room step: WebXR 360° plane scan, camera 360° capture, manual; room plan + placement recommender + restyle; AR auto-snap placement; pytest 57, Vitest 34, E2E 2/2 |
+| M12 Room decoration (owner request 2026-12-20) | PASS (desktop) / phone untested | Grouped detections with +/- and size split; Room step: WebXR 360° plane scan, camera 360° capture, manual; room plan + placement recommender + restyle; AR auto-snap placement; E2E 2/2 |
+| M13 Real-time spatial awareness (owner request 2026-12-20) | PASS (desktop + mocks) / phone untested | Per-feature WebXR capability report (levels A/B/C), depth-sensing negotiation with fallback, plane-attached anchors, SpatialScene with per-dimension provenance, geometry+semantic surface classification with user confirmation, bounded CPU-depth obstacle check, live reticle placement with rotate/move/reset, in-session fit check + redesign through the existing API, provisional fits; pytest 68, Vitest 66, E2E 2/2. See docs/SPATIAL_AR.md |
 | M11 Devpost readiness | DRAFT READY | `SUBMISSION.md`; publishing and submitting need approval (`FINAL_APPROVALS.md`) |
 
 ## Open items for the owner
 - Repo pushed, app deployed. Still to do (`FINAL_APPROVALS.md`): video, submission.
 - Record the 2-3 minute video (`DEMO.md`).
-- **Test the new AR room scan and AR placement on an Android phone** (Chrome + ARCore) before recording: Room → 360° AR room scan, then Place → Place it in my room. They are untested on a device.
+- **Test the new AR room scan and AR placement on an Android phone** (Chrome + ARCore) before recording: Room → AR room scan, then Place → Place it in my room (live AR). Checklist: docs/SPATIAL_AR.md §5. They are untested on a device.
 - Confirm Devpost registration on the **Theme Track**.

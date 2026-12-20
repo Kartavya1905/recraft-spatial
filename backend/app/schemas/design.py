@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+import math
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 SPEC_VERSION = "1.0"
 
@@ -18,6 +20,8 @@ RenderMaterial = Literal["cardboard", "plastic", "glass", "metal", "paper", "soi
                          "paint", "twine", "cord", "led"]
 Mount = Literal["surface", "wall"]
 SurfaceType = Literal["desk", "shelf", "table", "floor", "drawer", "wall"]
+DimensionKey = Literal["width", "depth", "height", "elevation"]
+DimensionSource = Literal["measured", "estimated", "user_confirmed", "unknown"]
 # Which surface types each mount can use. Wall pieces hang on a wall; surface pieces stand on a horizontal surface.
 MOUNT_SURFACES: dict[str, tuple[str, ...]] = {
     "surface": ("desk", "shelf", "table", "floor", "drawer"),
@@ -138,6 +142,18 @@ class SpatialConstraint(BaseModel):
     # Which way the surface faces in the scan frame (degrees about the vertical axis): for a wall, its normal;
     # for a horizontal surface, the direction of its width. Used to draw the captured room in 3D.
     scan_yaw_deg: float | None = Field(default=None, ge=-360, le=360)
+    # Where each number came from (AR scans). Anything not "measured"/"user_confirmed" makes a fit provisional.
+    dimension_sources: dict[DimensionKey, DimensionSource] | None = None
+    # How sure the AR scan was of the surface type (1 = confirmed by the user).
+    category_confidence: float | None = Field(default=None, ge=0, le=1)
+
+    @field_validator("scan_position_m")
+    @classmethod
+    def _finite_position(cls, v: tuple[float, float, float] | None) -> tuple[float, float, float] | None:
+        # Session-local AR coordinates: reject NaN/inf and anything implausibly far from the scan origin.
+        if v is not None and not all(math.isfinite(x) and abs(x) <= 100 for x in v):
+            raise ValueError("scan_position_m must be finite and within 100 m of the scan origin")
+        return v
 
 
 class FitViolation(BaseModel):
@@ -158,6 +174,9 @@ class PlacementEvaluation(BaseModel):
     margins_cm: dict[str, float]
     warnings: list[str]
     score: float
+    # True when a dimension the verdict depends on was estimated or unknown rather than measured/confirmed.
+    provisional: bool = False
+    unverified: list[str] = Field(default_factory=list)
 
 
 class RedesignAttempt(BaseModel):

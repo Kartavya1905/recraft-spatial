@@ -1,6 +1,6 @@
 # Pending critical approvals (owner decision required)
 
-#1-#3 are done (repo pushed 2026-12-19; backend and frontend deployed 2026-12-20, see `DEPLOYMENT.md`). #4 and #5 are still pending.
+#1-#3 are done (repo pushed 2026-12-19; backend and frontend deployed 2026-12-20, see `DEPLOYMENT.md`). #4, #5 and #6 are still pending.
 
 | # | Action | Category | Why approval is needed | Safe alternative already done |
 |---|---|---|---|---|
@@ -9,5 +9,6 @@
 | 3 | **DONE:** frontend on Vercel Hobby (free), https://recraft-spatial.vercel.app | 3: public app on your account | Same | `next build` passes; CSP verified |
 | 4 | Upload the demo video to YouTube/Vimeo | 3: publication | Publishing the final video | Script in `docs/DEMO.md`; b-roll in `media/demo-broll.webm`; screenshots in `docs/screenshots/` |
 | 5 | Submit to Arbiter Hacks V1 (Theme Track) on Devpost by Dec 20, 9:00 PM PST | 3: final submission | Irreversible final submission | Full draft in `docs/SUBMISSION.md` (fill in the URLs first) |
+| 6 | Publish the real-time spatial upgrade (docs/SPATIAL_AR.md): push `main` (Vercel redeploys the public site) and pin the HF Space to the new commit, in that order and back to back | 3: public deployment | Changes the live public app; the new frontend sends AR provenance fields the currently deployed API rejects, so both must update together | Committed locally only; all tests pass (pytest 68, Vitest 66, E2E 2/2, build OK); live site unchanged |
 
 No financial approvals are needed: everything uses free tiers and open models.

@@ -77,6 +77,12 @@ export const api = {
       `/api/v1/projects/${id}/designs/${did}/evaluate-fit`, { method: "POST", token, body: json({ surface_id }) }),
   redesign: (id: string, token: string, did: string, surface_id: string) =>
     call(RedesignZ, `/api/v1/projects/${id}/designs/${did}/redesign`, { method: "POST", token, body: json({ surface_id }) }),
+  // Live AR: check / redesign against a surface measured in the current AR session (not saved unless the user asks).
+  evaluateFitConstraint: (id: string, token: string, did: string, constraint: Surface) =>
+    call(z.object({ evaluation: PlacementZ, ranking: z.array(PlacementZ) }),
+      `/api/v1/projects/${id}/designs/${did}/evaluate-fit`, { method: "POST", token, body: json({ constraint }) }),
+  redesignConstraint: (id: string, token: string, did: string, constraint: Surface) =>
+    call(RedesignZ, `/api/v1/projects/${id}/designs/${did}/redesign`, { method: "POST", token, body: json({ constraint }) }),
   restyle: (id: string, token: string, did: string, finish: string) =>
     call(CandidateZ, `/api/v1/projects/${id}/designs/${did}/restyle`, { method: "POST", token, body: json({ finish }) }),
   recommendPlacement: (id: string, token: string, did: string) =>

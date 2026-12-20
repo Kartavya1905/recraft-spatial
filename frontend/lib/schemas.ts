@@ -118,6 +118,10 @@ export const SurfaceZ = z.object({
   height_from_floor_cm: z.number().nullable().optional(),
   scan_position_m: z.tuple([z.number(), z.number(), z.number()]).nullable().optional(),
   scan_yaw_deg: z.number().nullable().optional(),
+  // Where each number came from (AR scans): measured by the runtime, estimated, confirmed by the user, or unknown.
+  dimension_sources: z.partialRecord(z.enum(["width", "depth", "height", "elevation"]),
+    z.enum(["measured", "estimated", "user_confirmed", "unknown"])).nullable().optional(),
+  category_confidence: z.number().nullable().optional(),
 });
 
 export const RoomScanZ = z.object({
@@ -176,6 +180,8 @@ export const PlacementZ = z.object({
   margins_cm: z.record(z.string(), z.number()),
   warnings: z.array(z.string()),
   score: z.number(),
+  provisional: z.boolean().optional().default(false),
+  unverified: z.array(z.string()).optional().default([]),
 });
 
 export const RedesignZ = z.object({

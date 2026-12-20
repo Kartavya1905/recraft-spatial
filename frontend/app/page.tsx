@@ -3,9 +3,9 @@ import Link from "next/link";
 const STEPS = [
   { k: "Capture", d: "Photograph the waste you have. A pretrained open-vocabulary detector (OWLv2) finds each object, and same-type objects are counted on one card." },
   { k: "Inspect", d: "Correct labels, counts, sizes and condition. A rule-based safety gate blocks batteries, chemicals and broken glass." },
-  { k: "Room", d: "Turn around once with your phone (AR scan), take a 360° set of photos, or measure by hand. Walls, tables and shelves become measured spots." },
+  { k: "Room", d: "Scan with your phone in AR, take a 360° set of photos, or measure by hand. The walls, tops and shelves it sees become spots you confirm." },
   { k: "Design", d: "The circular design compiler builds only what your materials allow, including decorations like vase sets, a wall garden and lanterns." },
-  { k: "Place", d: "Each design gets its best spot in your room, checked in real 3D geometry and redesigned if it does not fit. Phones that support AR snap it in place." },
+  { k: "Place", d: "Each design gets its best spot, checked in 3D and redesigned if it does not fit. On ARCore phones, place it live at real size, anchored to the surface." },
   { k: "Build", d: "Step-by-step instructions, tools and any extra supplies, listed honestly." },
   { k: "Sort", d: "Every leftover gets an end state, using official NYC or Jersey City rules with source links." },
 ];

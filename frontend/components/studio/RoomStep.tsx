@@ -9,6 +9,10 @@ import { arSupported } from "@/lib/xrsession";
 import { Section, Spinner } from "@/components/ui";
 import SurfaceForm, { SURFACE_TYPES } from "@/components/room/SurfaceForm";
 import type { Frame } from "@/components/room/Camera360";
+import type { ScanResult } from "@/components/room/RoomScanner";
+import ScanReview from "@/components/room/ScanReview";
+import XrStatus from "@/components/room/XrStatus";
+import { coverageText } from "@/lib/spatialscene";
 import { useAct } from "./StudioApp";
 
 const RoomScanner = dynamic(() => import("@/components/room/RoomScanner"), { ssr: false });
@@ -18,7 +22,7 @@ const Panorama = dynamic(() => import("@/components/room/Panorama"), {
 });
 const RoomOverview = dynamic(() => import("@/components/three/RoomOverview"), { ssr: false });
 
-type Mode = "choose" | "ar" | "camera" | "panorama";
+type Mode = "choose" | "ar" | "review" | "camera" | "panorama";
 
 const SOURCE: Record<Surface["measurement_source"], string> = {
   ar_scan: "AR measured", user_confirmed: "you measured", user_estimate: "estimate",
@@ -26,7 +30,17 @@ const SOURCE: Record<Surface["measurement_source"], string> = {
 
 function SurfaceRow({ s, onChange, onRemove }: { s: Surface; onChange: (s: Surface) => void; onRemove: () => void }) {
   const wall = s.surface_type === "wall";
-  const num = (k: keyof Surface) => (e: React.ChangeEvent<HTMLInputElement>) => onChange({ ...s, [k]: Number(e.target.value) });
+  // Typing a number means the user measured it: that dimension is now user-confirmed.
+  const DIM: Partial<Record<keyof Surface, "width" | "depth" | "height" | "elevation">> = {
+    available_width_cm: "width", available_depth_cm: "depth", available_height_cm: "height", height_from_floor_cm: "elevation",
+  };
+  const num = (k: keyof Surface) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = Number(e.target.value);
+    if (!Number.isFinite(v)) return;
+    const dim = DIM[k];
+    onChange({ ...s, [k]: v, ...(dim && s.dimension_sources ? { dimension_sources: { ...s.dimension_sources, [dim]: "user_confirmed" } } : {}) });
+  };
+  const unverified = Object.entries(s.dimension_sources ?? {}).filter(([k, v]) => k !== "elevation" && (v === "estimated" || v === "unknown")).map(([k]) => k);
   return (
     <div className="rounded-xl border border-line p-3" data-testid="room-surface">
       <div className="flex flex-wrap items-center gap-2">
@@ -38,6 +52,8 @@ function SurfaceRow({ s, onChange, onRemove }: { s: Surface; onChange: (s: Surfa
         </select>
         <span className={`chip ${s.measurement_source === "ar_scan" ? "bg-sky-soft text-ink" : s.measurement_source === "user_estimate" ? "bg-amber-soft text-amber" : "bg-leaf-soft text-leaf"}`}>
           {SOURCE[s.measurement_source]}</span>
+        {unverified.length > 0 && <span className="chip bg-amber-soft text-amber" title="Edit these fields to confirm them">
+          {unverified.join(" & ")} not measured</span>}
         <button className="ml-auto text-xs text-muted hover:text-danger" onClick={onRemove} aria-label={`Remove ${s.name}`}>✕ remove</button>
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
@@ -61,6 +77,7 @@ export default function RoomStep() {
   const dirty = edits !== null;
   const [frames, setFrames] = useState<Frame[]>([]);
   const [pickYaw, setPickYaw] = useState<number | null>(null);
+  const [scanResult, setScanResult] = useState<ScanResult | null>(null);
 
   useEffect(() => {
     arSupported().then(setAr);
@@ -101,8 +118,8 @@ export default function RoomStep() {
         </p>
         {scanned && (
           <p className="text-xs text-muted">
-            Last capture: {scanned.method === "webxr_planes" ? "AR plane scan" : scanned.method === "webxr_hit_test" ? "AR marked points"
-              : scanned.method === "camera_360" ? "camera 360°" : "manual"} · {scanned.coverage_deg}° covered
+            Last capture (partial room model): {scanned.method === "webxr_planes" ? "AR plane scan" : scanned.method === "webxr_hit_test" ? "AR marked points"
+              : scanned.method === "camera_360" ? "camera 360°" : "manual"} · camera faced {scanned.coverage_deg}°
             {scanned.planes_detected ? ` · ${scanned.planes_detected} planes` : ""}{scanned.frames_captured ? ` · ${scanned.frames_captured} frames` : ""}
             {scanned.note ? ` · ${scanned.note}` : ""}
           </p>
@@ -114,8 +131,8 @@ export default function RoomStep() {
           <button className="card p-5 text-left transition-shadow hover:shadow-md disabled:opacity-60" onClick={() => setMode("ar")}
             disabled={ar === false} data-testid="method-ar">
             <div className="text-xs font-semibold uppercase tracking-wide text-leaf">Best · measures sizes</div>
-            <div className="mt-1 font-semibold">360° AR room scan</div>
-            <p className="mt-1 text-sm text-muted">Turn around once with your phone. Walls, tables and shelves are detected and measured in 3D.</p>
+            <div className="mt-1 font-semibold">AR room scan</div>
+            <p className="mt-1 text-sm text-muted">Turn around with your phone. The surfaces it sees (walls, tops, floor) are measured in 3D; you confirm each one.</p>
             <p className="mt-2 text-xs text-muted">
               {ar === null ? "Checking this device..." : ar ? "AR is available on this device." : "Not available here: needs Android Chrome with ARCore (open this page on your phone)."}
             </p>
@@ -137,12 +154,25 @@ export default function RoomStep() {
       {mode === "ar" && (
         <div className="card p-5">
           <RoomScanner onCancel={() => setMode("choose")}
-            onDone={(found, scan) => {
+            onDone={(r) => {
+              setScanResult(r);
+              setMode("review");
+            }} />
+        </div>
+      )}
+
+      {mode === "review" && scanResult && (
+        <div className="card grid gap-5 p-5 lg:grid-cols-[1.6fr_1fr]">
+          <ScanReview candidates={scanResult.candidates} marked={scanResult.marked}
+            coverageNote={coverageText(scanResult.scan.coverage_deg, scanResult.candidates.length + scanResult.marked.length)}
+            onCancel={() => { setScanResult(null); setMode("choose"); }}
+            onSave={(found) => {
               const keep = draft.filter((x) => x.measurement_source !== "ar_scan");
-              const list = [...keep.map((x) => ({ ...x })), ...found];
-              save(list, scan);
+              save([...keep.map((x) => ({ ...x })), ...found], scanResult.scan);
+              setScanResult(null);
               setMode("choose");
             }} />
+          <div className="rounded-xl border border-line p-3"><XrStatus report={scanResult.report} /></div>
         </div>
       )}
 
@@ -187,8 +217,9 @@ export default function RoomStep() {
               onRemove={() => { save(draft.filter((_, j) => j !== i)); }} />
           ))}
           {draft.some((x) => x.measurement_source === "ar_scan") && (
-            <p className="text-xs text-muted">AR sizes are what the phone measured while you scanned (planes grow as more is seen).
-              Free height above tables and shelves cannot be seen by plane detection, so a cautious default is used: edit it if you know it.</p>
+            <p className="text-xs text-muted">AR widths and depths are what the phone measured (planes grow as more is seen). Free height above
+              tops and how far a wall piece may stick out cannot be seen by plane detection: those are defaults, and fits that depend on them
+              are marked provisional until you edit them.</p>
           )}
           {draft.length > 0 && <RoomOverview surfaces={draft} />}
         </div>
