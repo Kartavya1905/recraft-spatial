@@ -18,6 +18,7 @@ const FLAGS: { key: string; label: string; only?: string }[] = [
 
 function DimsEditor({ item, onSave }: { item: Item; onSave: (d: Dimensions | null) => void }) {
   const { catalog } = useStudio();
+  const { busy } = useAct(); // one save at a time per tap sequence (QA D-12); the API also serialises writes
   const typical = catalog?.labels.find((l) => l.label === item.label)?.typical_dimensions_cm ?? null;
   const shape = item.dimensions_cm?.shape ?? typical?.shape ?? "box";
   const [d, setD] = useState<Record<string, string>>(() => {
@@ -42,9 +43,9 @@ function DimsEditor({ item, onSave }: { item: Item; onSave: (d: Dimensions | nul
               onChange={(e) => setD({ ...d, [f]: e.target.value })} />
           </label>
         ))}
-        <button className="btn-secondary px-3 py-2" disabled={!valid} onClick={save}>Save size</button>
+        <button className="btn-secondary px-3 py-2" disabled={!valid || !!busy} onClick={save}>Save size</button>
         {typical && !item.dimensions_cm && (
-          <button className="btn-ghost min-h-11 px-2 py-2 text-xs" onClick={() => onSave(typical)} data-testid={`typical-${item.id}`}
+          <button className="btn-ghost min-h-11 px-2 py-2 text-xs" onClick={() => onSave(typical)} data-testid={`typical-${item.id}`} disabled={!!busy}
             title="Accept a typical size for this item type (you confirm it)">
             Accept approximate size ({typical.shape === "cylinder" ? `Ø${typical.diameter} × ${typical.height}` : `${typical.width} × ${typical.depth} × ${typical.height}`} cm)
           </button>

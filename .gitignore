@@ -16,6 +16,7 @@ node_modules/
 frontend/.next/
 frontend/out/
 frontend/test-results/
+frontend/test-results-prod/
 frontend/playwright-report/
 *.tsbuildinfo
 frontend/next-env.d.ts

@@ -12,6 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.routes import ApiError, router
 from app.core.config import settings
 from app.core.db import init_db
+from app.core.project_lock import ProjectLockMiddleware
 from app.core.security import HardeningMiddleware, error
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -30,6 +31,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="ReCraft Spatial API", version=settings.app_version, lifespan=lifespan,
                   docs_url="/api/docs" if settings.environment != "production" else None,
                   redoc_url=None, openapi_url="/api/openapi.json")
+    app.add_middleware(ProjectLockMiddleware)  # innermost: limits and size checks run before a request waits
     app.add_middleware(HardeningMiddleware)
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
                        allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS"],

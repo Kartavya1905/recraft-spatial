@@ -1,0 +1,22 @@
+
+Running 18 tests using 1 worker
+
+[1/18] [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 320x568
+[2/18] [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 375x812
+[3/18] [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 390x844
+[4/18] [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 430x932
+[5/18] [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 768x1024
+[6/18] [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 1280x800
+[7/18] [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 1440x900
+[8/18] [firefox] › tests\e2e\smoke.spec.ts:22:1 › C-01..C-06 landing, header and evaluation links
+[9/18] [firefox] › tests\e2e\smoke.spec.ts:42:1 › C-10..C-16 capture: pickers, validation and manual entry
+[10/18] [firefox] › tests\e2e\smoke.spec.ts:76:1 › C-17 demo inventory loads labelled demo data
+[11/18] [firefox] › tests\e2e\smoke.spec.ts:84:1 › C-20..C-33 inspect: every inventory control changes the saved inventory
+[12/18] [firefox] › tests\e2e\smoke.spec.ts:171:1 › C-40..C-47 room: manual surfaces are validated, edited, saved and removed
+[13/18] [firefox] › tests\e2e\smoke.spec.ts:209:1 › C-50..C-60 design: goal, tools, finish, preview, GLB, room view
+[14/18] [firefox] › tests\e2e\smoke.spec.ts:258:1 › C-55 tools: with no tools only zero-cut designs are offered
+[15/18] [firefox] › tests\e2e\smoke.spec.ts:287:1 › C-61..C-70 place: spots, sliders, rotate, reset, redesign, AR fallback
+[16/18] [firefox] › tests\e2e\smoke.spec.ts:317:1 › C-71..C-80 build and sort: steps, single confirmation, municipality, sources
+[17/18] [firefox] › tests\e2e\smoke.spec.ts:344:1 › C-81..C-84 state: stale designs, refresh, new project
+[18/18] [firefox] › tests\e2e\smoke.spec.ts:366:1 › C-85 a lost project starts a fresh one; an API outage keeps it and offers retry
+  18 passed (3.7m)

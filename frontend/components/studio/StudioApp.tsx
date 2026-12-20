@@ -39,18 +39,38 @@ export default function StudioApp() {
     }
   }, []);
 
+  const [attempt, setAttempt] = useState(0);
+  const [waking, setWaking] = useState(false);
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const st = useStudio.getState();
+      setBooting(true);
+      setError(null);
       try {
-        const [health, catalog] = await Promise.all([api.health().catch(() => null), api.catalog()]);
+        // The free API server sleeps when idle; give it up to ~75 s to wake before giving up.
+        let catalog = null;
+        for (let i = 0; !catalog; i++) {
+          try {
+            catalog = await api.catalog();
+          } catch (e) {
+            const transient = e instanceof ApiError && (e.status === 0 || e.status === 429 || e.status >= 500);
+            if (!transient || i >= 5 || cancelled) throw e;
+            setWaking(true);
+            await new Promise((r) => setTimeout(r, 5000 + i * 5000));
+          }
+        }
+        const health = await api.health().catch(() => null);
         if (cancelled) return;
         st.setHealth(health);
         st.setCatalog(catalog);
         let project = null;
         if (st.projectId && st.token) {
-          project = await api.getProject(st.projectId, st.token).catch(() => null);
+          // Only a project the server no longer has (404) is replaced. Any other failure keeps it and shows Retry.
+          project = await api.getProject(st.projectId, st.token).catch((e) => {
+            if (e instanceof ApiError && e.status === 404) return null;
+            throw e;
+          });
         }
         if (!project) {
           const created = await api.createProject();
@@ -69,13 +89,16 @@ export default function StudioApp() {
       } catch (e) {
         if (!cancelled) setError(e instanceof ApiError ? e.message : "Could not start the studio.");
       } finally {
-        if (!cancelled) setBooting(false);
+        if (!cancelled) {
+          setBooting(false);
+          setWaking(false);
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [attempt]);
 
   const newProject = () =>
     act("Starting a new project", async () => {
@@ -123,7 +146,15 @@ export default function StudioApp() {
 
         <div className="mt-6">
           {booting || !p ? (
-            booting ? <Spinner label="Connecting to the ReCraft API" /> : null
+            booting ? (
+              <Spinner label={waking ? "Waking the ReCraft API (free server; this can take up to a minute)" : "Connecting to the ReCraft API"} />
+            ) : (
+              <div className="card space-y-3 p-6 text-sm" data-testid="boot-failed">
+                <p>The studio could not reach the ReCraft API. Your saved project, if any, is kept on this device and will load
+                  once the server answers.</p>
+                <button className="btn-primary min-h-11" onClick={() => setAttempt((a) => a + 1)}>Try again</button>
+              </div>
+            )
           ) : (
             <>
               {s.step === "capture" && <CaptureStep />}

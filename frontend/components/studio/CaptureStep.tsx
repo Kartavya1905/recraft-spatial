@@ -64,7 +64,13 @@ export default function CaptureStep() {
         >
           {previewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={previewUrl} alt="Selected photo preview" className="max-h-80 rounded-xl object-contain" />
+            <img src={previewUrl} alt="Selected photo preview" className="max-h-80 rounded-xl object-contain"
+              onError={() => {
+                // The browser cannot decode it, so the server would refuse it too: say so now, keep Analyze off.
+                setFile(null);
+                setPreviewUrl(null);
+                setLocalError("This file could not be opened as a photo. It may be damaged or not really a JPEG, PNG or WebP.");
+              }} />
           ) : (
             <>
               <p className="text-lg font-medium">Drop a photo of several discarded items</p>

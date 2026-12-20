@@ -25,6 +25,7 @@ export default function SortStep() {
   const [plan, setPlan] = useState<WastePlan | null>(null);
 
   const [planError, setPlanError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
   useEffect(() => {
     let alive = true;
     api.wastePlan(s.projectId!, s.token!)
@@ -33,7 +34,7 @@ export default function SortStep() {
     return () => {
       alive = false;
     };
-  }, [p.jurisdiction_id, p.selected_design_id, s.projectId, s.token]);
+  }, [p.jurisdiction_id, p.selected_design_id, s.projectId, s.token, reload]);
 
   const setJ = (id: string) =>
     act("Saving municipality", async () => s.setProject(await api.putContext(s.projectId!, s.token!, { jurisdiction_id: id })));
@@ -56,7 +57,12 @@ export default function SortStep() {
         </div>
       </Section>
 
-      {planError && <p role="alert" className="text-sm text-danger">{planError}</p>}
+      {planError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-danger">
+          <span>{planError}</span>
+          <button className="btn-secondary min-h-11" onClick={() => { setPlanError(null); setReload((r) => r + 1); }}>Try again</button>
+        </div>
+      )}
       {plan && (
         <>
           <div className="flex flex-wrap gap-2">
@@ -82,7 +88,7 @@ export default function SortStep() {
                     <div className="font-medium">{d.guidance.stream_label}</div>
                     <div className="mt-1 text-muted">{d.guidance.preparation}</div>
                     {d.guidance.exceptions.map((e) => <div key={e} className="mt-1 text-amber">• {e}</div>)}
-                    <a className="mt-2 inline-block text-leaf underline" href={d.guidance.source_url} target="_blank" rel="noopener noreferrer">
+                    <a className="mt-1 inline-block py-1.5 text-leaf underline" href={d.guidance.source_url} target="_blank" rel="noopener noreferrer">
                       Source: {d.guidance.source_title} (verified {d.guidance.verified_on})
                     </a>
                   </div>
@@ -91,7 +97,7 @@ export default function SortStep() {
             ))}
           </div>
           {plan.authority && (
-            <p className="text-xs text-muted">Unsure about an item? Contact {plan.authority}: <a className="underline" href={plan.authority_contact ?? "#"} target="_blank" rel="noopener noreferrer">{plan.authority_contact}</a></p>
+            <p className="text-xs text-muted">Unsure about an item? Contact {plan.authority}{plan.authority_contact ? <>: <a className="inline-block py-1.5 underline" href={plan.authority_contact} target="_blank" rel="noopener noreferrer">{plan.authority_contact}</a></> : "."}</p>
           )}
         </>
       )}

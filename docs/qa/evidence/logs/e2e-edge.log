@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [edge] › tests\e2e\responsive.spec.ts:58:3 › layout at 768x1024
+[2/2] [edge] › tests\e2e\smoke.spec.ts:209:1 › C-50..C-60 design: goal, tools, finish, preview, GLB, room view
+  2 passed (18.9s)

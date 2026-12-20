@@ -4,6 +4,10 @@
  */
 import { z } from "zod";
 
+// zod 4 probes `new Function("")` to decide whether to compile fast parsers. Our production CSP forbids eval, so the
+// probe only produced a CSP error in the console (QA D-11). Jitless mode skips the probe; validation is identical.
+z.config({ jitless: true });
+
 export const DimensionsZ = z.object({
   shape: z.enum(["cylinder", "box", "flat"]),
   diameter: z.number().nullable().optional(),

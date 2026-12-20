@@ -12,7 +12,7 @@ Built for **Arbiter Hacks V1, Theme Track: Rethinking Waste**.
 - 25/25 design scenarios, 74/74 designs pass independent validation, 0 safety / quantity / fit violations
 - 4/4 adaptive-redesign cases; 20/20 disposal cases (with honest "Local guidance unavailable" where no rule exists)
 - OWLv2 zero-shot on 150 TACO litter photos: mAP@0.5 0.30; 0.40 s per photo on GPU, 8.5 s on CPU
-- Tests: pytest 78, Vitest 74, Playwright E2E 4 (production build, CSP enforced; includes a phone-size run from one photographed bottle to a 3D design)
+- Tests: pytest 122, Vitest 78, Playwright E2E 25 in Edge and 21 in Firefox (production build, CSP enforced; every control, 7 screen sizes from 320 px, and a phone-size run from one photographed bottle to a 3D design). Full QA audit: `docs/qa/FULL_AUDIT.md`
 
 ## Run locally
 ```bash

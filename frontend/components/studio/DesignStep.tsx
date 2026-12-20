@@ -91,8 +91,19 @@ export default function DesignStep() {
   const reasons = [...s.rejections].sort((a, b) => Number(b.recipe_type === "*") - Number(a.recipe_type === "*"));
   const itemReasons = reasons.filter((r) => r.recipe_type === "*");
 
-  const saveCtx = (body: Parameters<typeof api.putContext>[2]) =>
-    act("Saving preferences", async () => s.setProject(await api.putContext(s.projectId!, s.token!, body)));
+  // Optimistic: the checkbox or menu changes at once; the server's answer replaces it, a failure restores it.
+  const saveCtx = (body: Parameters<typeof api.putContext>[2]) => {
+    const prev = s.project!;
+    s.setProject({ ...prev, ...body } as typeof prev);
+    return act("Saving preferences", async () => {
+      try {
+        s.setProject(await api.putContext(s.projectId!, s.token!, body));
+      } catch (e) {
+        s.setProject(prev);
+        throw e;
+      }
+    });
+  };
   const toggle = (list: string[], k: string) => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
 
   const roomPlan = () =>

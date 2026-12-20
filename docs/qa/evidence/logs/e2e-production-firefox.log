@@ -1,0 +1,98 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 375x812
+  1) [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 375x812 ─────────────────────────────
+
+    Error: {
+     "room (targets < 24px)": [
+      "button \"✕ remove\" 53x16",
+      "button \"✕ remove\" 53x16"
+     ],
+     "sort (targets < 24px)": [
+      "a \"Source: DSNY - Batteries (veri\" 252x16"
+     ]
+    }
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 9
+
+    - Object {}
+    + Object {
+    +   "room (targets < 24px)": Array [
+    +     "button \"✕ remove\" 53x16",
+    +     "button \"✕ remove\" 53x16",
+    +   ],
+    +   "sort (targets < 24px)": Array [
+    +     "a \"Source: DSNY - Batteries (veri\" 252x16",
+    +   ],
+    + }
+
+      113 |     await record("capture");
+      114 |
+    > 115 |     expect(problems, JSON.stringify(problems, null, 1)).toEqual({});
+          |                                                         ^
+      116 |     expect(errors).toEqual([]);
+      117 |   });
+      118 | }
+        at C:\Users\<user>\Downloads\Claude Work\recraft-spatial\frontend\tests\e2e\responsive.spec.ts:115:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-prod\responsive-layout-at-375x812-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-prod\responsive-layout-at-375x812-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-prod\responsive-layout-at-375x812-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results-prod\responsive-layout-at-375x812-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/2] [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 1280x800
+  2) [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 1280x800 ────────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked a JavaScript eval (script-src) from being executed because it violates the following directive: “script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'” (Missing 'unsafe-eval')\" {file: \"https://recraft-spatial.vercel.app/_next/static/immutable/chunks/2xkv1p-8g-7g1.js\" line: 1}]",
+    +   "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked a JavaScript eval (script-src) from being executed because it violates the following directive: “script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'” (Missing 'unsafe-eval')\" {file: \"https://recraft-spatial.vercel.app/_next/static/immutable/chunks/2xkv1p-8g-7g1.js\" line: 1}]",
+    +   "[JavaScript Error: \"Content-Security-Policy: The page’s settings blocked a JavaScript eval (script-src) from being executed because it violates the following directive: “script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'” (Missing 'unsafe-eval')\" {file: \"https://recraft-spatial.vercel.app/_next/static/immutable/chunks/2xkv1p-8g-7g1.js\" line: 1}]",
+    + ]
+
+      114 |
+      115 |     expect(problems, JSON.stringify(problems, null, 1)).toEqual({});
+    > 116 |     expect(errors).toEqual([]);
+          |                    ^
+      117 |   });
+      118 | }
+      119 |
+        at C:\Users\<user>\Downloads\Claude Work\recraft-spatial\frontend\tests\e2e\responsive.spec.ts:116:20
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-prod\responsive-layout-at-1280x800-firefox\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-prod\responsive-layout-at-1280x800-firefox\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-prod\responsive-layout-at-1280x800-firefox\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results-prod\responsive-layout-at-1280x800-firefox\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2 failed
+    [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 375x812 ──────────────────────────────
+    [firefox] › tests\e2e\responsive.spec.ts:58:3 › layout at 1280x800 ─────────────────────────────

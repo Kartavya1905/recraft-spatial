@@ -54,7 +54,7 @@ function SurfaceRow({ s, onChange, onRemove }: { s: Surface; onChange: (s: Surfa
           {SOURCE[s.measurement_source]}</span>
         {unverified.length > 0 && <span className="chip bg-amber-soft text-amber" title="Edit these fields to confirm them">
           {unverified.join(" & ")} not measured</span>}
-        <button className="ml-auto text-xs text-muted hover:text-danger" onClick={onRemove} aria-label={`Remove ${s.name}`}>✕ remove</button>
+        <button className="ml-auto min-h-8 px-2 text-xs text-muted hover:text-danger" onClick={onRemove} aria-label={`Remove ${s.name}`}>✕ remove</button>
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
         <label className="text-muted">{wall ? "Free width" : "Width"} (cm)<input className="input mt-0.5 py-1" type="number" value={s.available_width_cm} onChange={num("available_width_cm")} /></label>

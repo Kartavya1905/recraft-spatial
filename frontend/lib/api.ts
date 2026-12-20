@@ -18,10 +18,16 @@ async function call<T>(schema: z.ZodType<T>, path: string, init: RequestInit & {
   if (init.token) headers.set("X-Project-Token", init.token);
   if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
   let res: Response;
+  const ms = init.body instanceof FormData ? 180_000 : 90_000;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), ms);
   try {
-    res = await fetch(`${API_BASE}${path}`, { ...init, headers, cache: "no-store" });
+    res = await fetch(`${API_BASE}${path}`, { ...init, headers, cache: "no-store", signal: init.signal ?? ctl.signal });
   } catch {
-    throw new ApiError(0, "NETWORK", "Cannot reach the ReCraft API. Is the backend running?");
+    if (ctl.signal.aborted) throw new ApiError(0, "TIMEOUT", "The ReCraft API took too long to answer. Please try again.");
+    throw new ApiError(0, "NETWORK", "Cannot reach the ReCraft API. Check your connection and try again.");
+  } finally {
+    clearTimeout(timer);
   }
   let data: unknown = null;
   try {

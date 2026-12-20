@@ -1,0 +1,403 @@
+
+Running 19 tests using 1 worker
+
+[1/19] [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 320x568
+  1) [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 320x568 ──────────────────────────────
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\responsive-layout-at-320x568-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\responsive-layout-at-320x568-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\responsive-layout-at-320x568-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/19] [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 375x812
+  2) [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 375x812 ──────────────────────────────
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\responsive-layout-at-375x812-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\responsive-layout-at-375x812-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\responsive-layout-at-375x812-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/19] [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 390x844
+  3) [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 390x844 ──────────────────────────────
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\responsive-layout-at-390x844-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\responsive-layout-at-390x844-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\responsive-layout-at-390x844-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[4/19] [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 430x932
+  4) [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 430x932 ──────────────────────────────
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\responsive-layout-at-430x932-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\responsive-layout-at-430x932-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\responsive-layout-at-430x932-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/19] [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 768x1024
+  5) [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 768x1024 ─────────────────────────────
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\responsive-layout-at-768x1024-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\responsive-layout-at-768x1024-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\responsive-layout-at-768x1024-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[6/19] [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 1280x800
+  6) [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 1280x800 ─────────────────────────────
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\responsive-layout-at-1280x800-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\responsive-layout-at-1280x800-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\responsive-layout-at-1280x800-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[7/19] [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 1440x900
+  7) [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 1440x900 ─────────────────────────────
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\responsive-layout-at-1440x900-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\responsive-layout-at-1440x900-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\responsive-layout-at-1440x900-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[8/19] [webkit] › tests\e2e\smoke.spec.ts:22:1 › C-01..C-06 landing, header and evaluation links
+  8) [webkit] › tests\e2e\smoke.spec.ts:22:1 › C-01..C-06 landing, header and evaluation links ─────
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-01-C-06-landing-header-and-evaluation-links-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-01-C-06-landing-header-and-evaluation-links-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-01-C-06-landing-header-and-evaluation-links-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[9/19] [webkit] › tests\e2e\smoke.spec.ts:42:1 › C-10..C-16 capture: pickers, validation and manual entry
+  9) [webkit] › tests\e2e\smoke.spec.ts:42:1 › C-10..C-16 capture: pickers, validation and manual entry 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-10-C-16-capture-pickers-validation-and-manual-entry-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-10-C-16-capture-pickers-validation-and-manual-entry-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-10-C-16-capture-pickers-validation-and-manual-entry-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[10/19] [webkit] › tests\e2e\smoke.spec.ts:74:1 › C-17 demo inventory loads labelled demo data
+  10) [webkit] › tests\e2e\smoke.spec.ts:74:1 › C-17 demo inventory loads labelled demo data ───────
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-17-demo-inventory-loads-labelled-demo-data-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-17-demo-inventory-loads-labelled-demo-data-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-17-demo-inventory-loads-labelled-demo-data-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[11/19] [webkit] › tests\e2e\smoke.spec.ts:82:1 › C-20..C-33 inspect: every inventory control changes the saved inventory
+  11) [webkit] › tests\e2e\smoke.spec.ts:82:1 › C-20..C-33 inspect: every inventory control changes the saved inventory 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-20-C-33-inspect-ev-cd047-changes-the-saved-inventory-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-20-C-33-inspect-ev-cd047-changes-the-saved-inventory-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-20-C-33-inspect-ev-cd047-changes-the-saved-inventory-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[12/19] [webkit] › tests\e2e\smoke.spec.ts:169:1 › C-40..C-47 room: manual surfaces are validated, edited, saved and removed
+  12) [webkit] › tests\e2e\smoke.spec.ts:169:1 › C-40..C-47 room: manual surfaces are validated, edited, saved and removed 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-40-C-47-room-manua-a56ef-ed-edited-saved-and-removed-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-40-C-47-room-manua-a56ef-ed-edited-saved-and-removed-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-40-C-47-room-manua-a56ef-ed-edited-saved-and-removed-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[13/19] [webkit] › tests\e2e\smoke.spec.ts:207:1 › C-50..C-60 design: goal, tools, finish, preview, GLB, room view
+  13) [webkit] › tests\e2e\smoke.spec.ts:207:1 › C-50..C-60 design: goal, tools, finish, preview, GLB, room view 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-50-C-60-design-goa-7c019-inish-preview-GLB-room-view-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-50-C-60-design-goa-7c019-inish-preview-GLB-room-view-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-50-C-60-design-goa-7c019-inish-preview-GLB-room-view-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[14/19] [webkit] › tests\e2e\smoke.spec.ts:256:1 › C-55 tools: with no tools only zero-cut designs are offered
+  14) [webkit] › tests\e2e\smoke.spec.ts:256:1 › C-55 tools: with no tools only zero-cut designs are offered 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-55-tools-with-no-t-5186b-ero-cut-designs-are-offered-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-55-tools-with-no-t-5186b-ero-cut-designs-are-offered-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-55-tools-with-no-t-5186b-ero-cut-designs-are-offered-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[15/19] [webkit] › tests\e2e\smoke.spec.ts:285:1 › C-61..C-70 place: spots, sliders, rotate, reset, redesign, AR fallback
+  15) [webkit] › tests\e2e\smoke.spec.ts:285:1 › C-61..C-70 place: spots, sliders, rotate, reset, redesign, AR fallback 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-61-C-70-place-spot-0df63--reset-redesign-AR-fallback-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-61-C-70-place-spot-0df63--reset-redesign-AR-fallback-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-61-C-70-place-spot-0df63--reset-redesign-AR-fallback-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[16/19] [webkit] › tests\e2e\smoke.spec.ts:315:1 › C-71..C-80 build and sort: steps, single confirmation, municipality, sources
+  16) [webkit] › tests\e2e\smoke.spec.ts:315:1 › C-71..C-80 build and sort: steps, single confirmation, municipality, sources 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-71-C-80-build-and--025ce-mation-municipality-sources-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-71-C-80-build-and--025ce-mation-municipality-sources-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-71-C-80-build-and--025ce-mation-municipality-sources-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[17/19] [webkit] › tests\e2e\smoke.spec.ts:342:1 › C-81..C-84 state: stale designs, refresh, new project
+  17) [webkit] › tests\e2e\smoke.spec.ts:342:1 › C-81..C-84 state: stale designs, refresh, new project 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-81-C-84-state-stale-designs-refresh-new-project-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-81-C-84-state-stale-designs-refresh-new-project-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-81-C-84-state-stale-designs-refresh-new-project-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[18/19] [webkit] › tests\e2e\smoke.spec.ts:364:1 › C-85 a lost project starts a fresh one; an API outage keeps it and offers retry
+  18) [webkit] › tests\e2e\smoke.spec.ts:364:1 › C-85 a lost project starts a fresh one; an API outage keeps it and offers retry 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-85-a-lost-project--710dd-e-keeps-it-and-offers-retry-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-85-a-lost-project--710dd-e-keeps-it-and-offers-retry-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-85-a-lost-project--710dd-e-keeps-it-and-offers-retry-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[19/19] [webkit] › tests\e2e\smoke.spec.ts:379:1 › C-48..C-49 room capture methods: no camera / no AR gives a clear message, Back returns
+  19) [webkit] › tests\e2e\smoke.spec.ts:379:1 › C-48..C-49 room capture methods: no camera / no AR gives a clear message, Back returns 
+
+    Error: browserType.launch: Host system is missing dependencies!
+
+    Full list of missing libraries:
+        spng.dll
+
+
+    Error Context: test-results\smoke-C-48-C-49-room-captu-7e1db--clear-message-Back-returns-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\smoke-C-48-C-49-room-captu-7e1db--clear-message-Back-returns-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\smoke-C-48-C-49-room-captu-7e1db--clear-message-Back-returns-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  19 failed
+    [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 320x568 ───────────────────────────────
+    [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 375x812 ───────────────────────────────
+    [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 390x844 ───────────────────────────────
+    [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 430x932 ───────────────────────────────
+    [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 768x1024 ──────────────────────────────
+    [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 1280x800 ──────────────────────────────
+    [webkit] › tests\e2e\responsive.spec.ts:58:3 › layout at 1440x900 ──────────────────────────────
+    [webkit] › tests\e2e\smoke.spec.ts:22:1 › C-01..C-06 landing, header and evaluation links ──────
+    [webkit] › tests\e2e\smoke.spec.ts:42:1 › C-10..C-16 capture: pickers, validation and manual entry 
+    [webkit] › tests\e2e\smoke.spec.ts:74:1 › C-17 demo inventory loads labelled demo data ─────────
+    [webkit] › tests\e2e\smoke.spec.ts:82:1 › C-20..C-33 inspect: every inventory control changes the saved inventory 
+    [webkit] › tests\e2e\smoke.spec.ts:169:1 › C-40..C-47 room: manual surfaces are validated, edited, saved and removed 
+    [webkit] › tests\e2e\smoke.spec.ts:207:1 › C-50..C-60 design: goal, tools, finish, preview, GLB, room view 
+    [webkit] › tests\e2e\smoke.spec.ts:256:1 › C-55 tools: with no tools only zero-cut designs are offered 
+    [webkit] › tests\e2e\smoke.spec.ts:285:1 › C-61..C-70 place: spots, sliders, rotate, reset, redesign, AR fallback 
+    [webkit] › tests\e2e\smoke.spec.ts:315:1 › C-71..C-80 build and sort: steps, single confirmation, municipality, sources 
+    [webkit] › tests\e2e\smoke.spec.ts:342:1 › C-81..C-84 state: stale designs, refresh, new project 
+    [webkit] › tests\e2e\smoke.spec.ts:364:1 › C-85 a lost project starts a fresh one; an API outage keeps it and offers retry 
+    [webkit] › tests\e2e\smoke.spec.ts:379:1 › C-48..C-49 room capture methods: no camera / no AR gives a clear message, Back returns 

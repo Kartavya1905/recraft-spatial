@@ -1,0 +1,141 @@
+
+Running 16 tests using 1 worker
+
+[1/16] [edge] › tests\e2e\demo-workflow.spec.ts:3:1 › demo inventory -> room -> design -> fit -> adaptive redesign -> build -> sort
+[2/16] [edge] › tests\e2e\demo-workflow.spec.ts:54:1 › evaluation page shows measured results
+[3/16] [edge] › tests\e2e\single-bottle-mobile.spec.ts:23:1 › one plastic bottle -> confirm on a phone -> designs -> 3D -> place
+[4/16] [edge] › tests\e2e\single-bottle-mobile.spec.ts:104:1 › no WebGL shows a clear fallback, not a blank canvas
+[5/16] [edge] › tests\e2e\smoke.spec.ts:22:1 › C-01..C-06 landing, header and evaluation links
+[6/16] [edge] › tests\e2e\smoke.spec.ts:42:1 › C-10..C-16 capture: pickers, validation and manual entry
+  1) [edge] › tests\e2e\smoke.spec.ts:42:1 › C-10..C-16 capture: pickers, validation and manual entry 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText(/could not be opened as a photo/)
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText(/could not be opened as a photo/) with timeout 20000ms
+      - waiting for getByText(/could not be opened as a photo/)
+
+
+      63 |   // A file that claims to be a JPEG but is not: refused before upload, no broken preview (QA D-10).
+      64 |   await input.setInputFiles({ name: "broken.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not really a jpeg at all") });
+    > 65 |   await expect(page.getByText(/could not be opened as a photo/)).toBeVisible();
+         |                                                                  ^
+      66 |   await expect(page.getByAltText("Selected photo preview")).toHaveCount(0);
+      67 |   await expect(analyze).toBeDisabled();
+      68 |
+        at C:\Users\<user>\Downloads\Claude Work\recraft-spatial\frontend\tests\e2e\smoke.spec.ts:65:66
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-prod\smoke-C-10-C-16-capture-pickers-validation-and-manual-entry-edge\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-prod\smoke-C-10-C-16-capture-pickers-validation-and-manual-entry-edge\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-prod\smoke-C-10-C-16-capture-pickers-validation-and-manual-entry-edge\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results-prod\smoke-C-10-C-16-capture-pickers-validation-and-manual-entry-edge\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[7/16] [edge] › tests\e2e\smoke.spec.ts:74:1 › C-17 demo inventory loads labelled demo data
+[8/16] [edge] › tests\e2e\smoke.spec.ts:82:1 › C-20..C-33 inspect: every inventory control changes the saved inventory
+[9/16] [edge] › tests\e2e\smoke.spec.ts:169:1 › C-40..C-47 room: manual surfaces are validated, edited, saved and removed
+[10/16] [edge] › tests\e2e\smoke.spec.ts:207:1 › C-50..C-60 design: goal, tools, finish, preview, GLB, room view
+[11/16] [edge] › tests\e2e\smoke.spec.ts:256:1 › C-55 tools: with no tools only zero-cut designs are offered
+  2) [edge] › tests\e2e\smoke.spec.ts:256:1 › C-55 tools: with no tools only zero-cut designs are offered 
+
+    Error: locator.uncheck: Clicking the checkbox did not change its state
+    Call log:
+      - waiting for getByLabel('Scissors')
+        - locator resolved to <input checked type="checkbox"/>
+      - attempting click action
+        - waiting for element to be visible, enabled and stable
+        - element is visible, enabled and stable
+        - scrolling into view if needed
+        - done scrolling
+        - performing click action
+        - click action done
+        - waiting for scheduled navigations to finish
+        - navigations have finished
+
+
+      267 |     const box = page.getByLabel(t);
+      268 |     if (await box.isChecked()) {
+    > 269 |       await box.uncheck(); // optimistic: changes at once, then the server confirms
+          |                 ^
+      270 |       await expect(box).not.toBeChecked();
+      271 |       await expect(box).toBeEnabled();
+      272 |       await expect(box).not.toBeChecked();
+        at C:\Users\<user>\Downloads\Claude Work\recraft-spatial\frontend\tests\e2e\smoke.spec.ts:269:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-prod\smoke-C-55-tools-with-no-t-5186b-ero-cut-designs-are-offered-edge\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-prod\smoke-C-55-tools-with-no-t-5186b-ero-cut-designs-are-offered-edge\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-prod\smoke-C-55-tools-with-no-t-5186b-ero-cut-designs-are-offered-edge\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results-prod\smoke-C-55-tools-with-no-t-5186b-ero-cut-designs-are-offered-edge\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[12/16] [edge] › tests\e2e\smoke.spec.ts:285:1 › C-61..C-70 place: spots, sliders, rotate, reset, redesign, AR fallback
+[13/16] [edge] › tests\e2e\smoke.spec.ts:315:1 › C-71..C-80 build and sort: steps, single confirmation, municipality, sources
+[14/16] [edge] › tests\e2e\smoke.spec.ts:342:1 › C-81..C-84 state: stale designs, refresh, new project
+[15/16] [edge] › tests\e2e\smoke.spec.ts:364:1 › C-85 a lost project starts a fresh one; an API outage keeps it and offers retry
+  3) [edge] › tests\e2e\smoke.spec.ts:364:1 › C-85 a lost project starts a fresh one; an API outage keeps it and offers retry 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByTestId('boot-failed')
+    Expected: visible
+    Timeout: 90000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('boot-failed') with timeout 90000ms
+      - waiting for getByTestId('boot-failed')
+
+
+      368 |   await page.route("**/api/v1/**", (r) => r.abort());
+      369 |   await page.reload();
+    > 370 |   await expect(page.getByTestId("boot-failed")).toBeVisible({ timeout: 90_000 });
+          |                                                 ^
+      371 |   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("recraft-studio") ?? "{}").state?.projectId)).toBe(id);
+      372 |   await page.unroute("**/api/v1/**");
+      373 |   await page.getByRole("button", { name: "Try again" }).click();
+        at C:\Users\<user>\Downloads\Claude Work\recraft-spatial\frontend\tests\e2e\smoke.spec.ts:370:49
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-prod\smoke-C-85-a-lost-project--710dd-e-keeps-it-and-offers-retry-edge\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-prod\smoke-C-85-a-lost-project--710dd-e-keeps-it-and-offers-retry-edge\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-prod\smoke-C-85-a-lost-project--710dd-e-keeps-it-and-offers-retry-edge\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results-prod\smoke-C-85-a-lost-project--710dd-e-keeps-it-and-offers-retry-edge\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[16/16] [edge] › tests\e2e\smoke.spec.ts:379:1 › C-48..C-49 room capture methods: no camera / no AR gives a clear message, Back returns
+  3 failed
+    [edge] › tests\e2e\smoke.spec.ts:42:1 › C-10..C-16 capture: pickers, validation and manual entry 
+    [edge] › tests\e2e\smoke.spec.ts:256:1 › C-55 tools: with no tools only zero-cut designs are offered 
+    [edge] › tests\e2e\smoke.spec.ts:364:1 › C-85 a lost project starts a fresh one; an API outage keeps it and offers retry 
+  13 passed (3.0m)
