@@ -144,6 +144,11 @@ def test_room_plan_api_pairs_designs_with_spots(client, project):
     bad = client.post(f"/api/v1/projects/{pid}/designs/{top['design_id']}/restyle", json={"finish": "glitter"},
                       headers=h)
     assert bad.status_code == 422
+    # The plan's goal is kept on the project, so a restyle scores the same way the plan did.
+    assert client.get(f"/api/v1/projects/{pid}", headers=h).json()["goal"] == "decorate_room"
+    back = client.post(f"/api/v1/projects/{pid}/designs/{res.json()['design_id']}/restyle",
+                       json={"finish": "natural"}, headers=h).json()
+    assert back["score"]["total"] == top["score"]["total"]
 
 
 def test_room_plan_needs_surfaces(client, project):
@@ -151,3 +156,14 @@ def test_room_plan_needs_surfaces(client, project):
     client.put(f"/api/v1/projects/{pid}/context", headers=h, json={"surfaces": []})
     r = client.post(f"/api/v1/projects/{pid}/room-plan", json={}, headers=h)
     assert r.status_code == 422 and r.json()["error"]["code"] == "NO_SURFACES"
+
+
+def test_reuse_ideas_say_when_a_box_is_missing():
+    from app.schemas.project import ProjectState
+    from app.services.projects import reuse_ideas
+    cans = item(4, "metal_can", 6, CYL(7.5, 11), flags=("smooth_edges",))
+    state = ProjectState(project_id="p", created_at="2026-12-20T00:00:00Z", updated_at="2026-12-20T00:00:00Z",
+                         inventory=apply_safety([cans]))
+    ideas = reuse_ideas(state, None)[cans.id]
+    assert "Cardboard desk organizer (needs a cardboard box)" in ideas
+    assert "Modular stationery holder" in ideas

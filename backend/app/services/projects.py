@@ -150,7 +150,9 @@ def reuse_ideas(state: ProjectState, design: DesignCandidate | None) -> dict[str
             it = next(i for i in state.inventory if i.id == u.item_id)
             if it.quantity - used.get(it.id, 0) <= 0:
                 continue
-            names = [RECIPES[r].name for r in membership.get(pool, []) if not design or r != design.recipe_type]
+            # The desk organizer's base tray is a cardboard box: say so when the inventory has none.
+            names = [RECIPES[r].name + (" (needs a cardboard box)" if r == "desk_organizer" and not p.get("boxes") else "")
+                     for r in membership.get(pool, []) if not design or r != design.recipe_type]
             out.setdefault(it.id, [])
             for n in names:
                 if n not in out[it.id]:

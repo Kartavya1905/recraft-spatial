@@ -102,7 +102,7 @@ export default function RoomPreview({ spec, surface, placement, arAvailable }: {
         <div className={`absolute right-3 top-3 z-10 rounded-lg px-2.5 py-1 text-xs font-semibold ${fit.ok ? "bg-leaf text-white" : "bg-danger text-white"}`}>
           {fit.ok ? "Fits on this wall" : `Does not fit${!fit.inH ? " (height)" : !fit.inX ? " (width)" : " (sticks out)"}`}
         </div>
-        <Canvas shadows camera={{ position: [W * 0.25, yc, Math.max(1.6, W * 1.3)], fov: 45, near: 0.01, far: 50 }} aria-label="Simulated wall preview">
+        <Canvas key={`${surface.surface_id}-${W}`} shadows camera={{ position: [W * 0.25, yc, Math.max(1.6, W * 1.3)], fov: 45, near: 0.01, far: 50 }} aria-label="Simulated wall preview">
           <ambientLight intensity={0.7} />
           <directionalLight position={[1, 3, 2]} intensity={1.2} castShadow />
           <Wall s={surface} ok={fit.ok} />
@@ -124,7 +124,7 @@ export default function RoomPreview({ spec, surface, placement, arAvailable }: {
       <div className={`absolute right-3 top-3 z-10 rounded-lg px-2.5 py-1 text-xs font-semibold ${fit.ok ? "bg-leaf text-white" : "bg-danger text-white"}`}>
         {fit.ok ? "Fits here" : `Does not fit${!fit.inH ? " (height)" : !fit.inX ? " (width)" : " (depth)"}`}
       </div>
-      <Canvas shadows camera={{ position: [size * 0.6, size * 1.0, size * 2.4], fov: 40, near: 0.005, far: 50 }}
+      <Canvas key={`${surface.surface_id}-${size}`} shadows camera={{ position: [size * 0.6, size * 1.0, size * 2.4], fov: 40, near: 0.005, far: 50 }}
         aria-label="Simulated room preview">
         <ambientLight intensity={0.65} />
         <directionalLight position={[1, 2, 1.2]} intensity={1.3} castShadow />

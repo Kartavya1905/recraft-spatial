@@ -17,7 +17,7 @@ The original gate plan (merged in pairs, wait for NEXT) was replaced on 2026-12-
 | M8 Full workflow | PASS | Playwright E2E 2/2 on the production build |
 | M9 Quality, security, evaluation | PASS | ruff, eslint, tsc, npm audit and pip-audit clean; `SECURITY.md`; secret scan clean |
 | M10 Deployment and demo | PASS (video pending) | Live: recraft-spatial.vercel.app + HF ZeroGPU Space; E2E 2/2 against production (`DEPLOYMENT.md`); video still to record |
-| M12 Room decoration (owner request 2026-12-20) | PASS (desktop) / phone untested | Grouped detections with +/- and size split; Room step: WebXR 360° plane scan, camera 360° capture, manual; room plan + placement recommender + restyle; AR auto-snap placement; pytest 56, Vitest 31, E2E 2/2 |
+| M12 Room decoration (owner request 2026-12-20) | PASS (desktop) / phone untested | Grouped detections with +/- and size split; Room step: WebXR 360° plane scan, camera 360° capture, manual; room plan + placement recommender + restyle; AR auto-snap placement; pytest 57, Vitest 34, E2E 2/2 |
 | M11 Devpost readiness | DRAFT READY | `SUBMISSION.md`; publishing and submitting need approval (`FINAL_APPROVALS.md`) |
 
 ## Open items for the owner

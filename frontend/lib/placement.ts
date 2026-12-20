@@ -23,3 +23,20 @@ export function placementFits(spec: DesignSpec, s: Surface, p: Placement) {
   const inH = spec.dimensions_cm.height + TOP_CLEARANCE_CM <= s.available_height_cm + 1e-6;
   return { ok: inX && inZ && inH, inX, inZ, inH, w, d };
 }
+
+/** Slider limits that keep the design inside the free area (matching placementFits).
+ * When the design is too big for the surface, the full surface range is returned so it can still be inspected. */
+export function placementRange(spec: DesignSpec, s: Surface, rot: 0 | 90) {
+  const span = (half: number, free: number): [number, number] => (half <= free ? [-free + half, free - half] : [-free, free]);
+  const c = s.clearance_cm;
+  if (s.surface_type === "wall") {
+    const { width: w, height: h } = spec.dimensions_cm;
+    const floor = s.height_from_floor_cm ?? 0, top = floor + s.available_height_cm;
+    const lo = floor + h / 2, hi = top - TOP_CLEARANCE_CM - h / 2;
+    return { x: span(w / 2 + c, s.available_width_cm / 2), z: [0, 0] as [number, number],
+      y: (lo <= hi ? [Math.ceil(lo * 2) / 2, Math.floor(hi * 2) / 2] : [floor, top]) as [number, number] };
+  }
+  const w = rot === 90 ? spec.dimensions_cm.depth : spec.dimensions_cm.width;
+  const d = rot === 90 ? spec.dimensions_cm.width : spec.dimensions_cm.depth;
+  return { x: span(w / 2 + c, s.available_width_cm / 2), z: span(d / 2 + c, s.available_depth_cm / 2), y: [0, 0] as [number, number] };
+}

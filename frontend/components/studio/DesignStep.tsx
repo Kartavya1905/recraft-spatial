@@ -56,11 +56,21 @@ export default function DesignStep() {
   const { act, busy } = useAct();
   const p = s.project!;
   const cat = s.catalog;
-  const stored = useMemo(
-    () => p.design_order.map((id) => p.designs[id]).filter((d): d is Candidate => !!d && d.status === "current" && d.origin === "generated"),
-    [p],
-  );
   const plan = s.roomPlan && s.roomPlan.entries.every((e) => p.designs[e.design.design_id]?.status === "current") ? s.roomPlan : null;
+  // Saved designs, best first: the plan's current versions (restyles included) plus other generated
+  // designs, leaving out any design a restyle replaced.
+  const stored = useMemo(() => {
+    const current = (d: Candidate | undefined): d is Candidate => !!d && d.status === "current";
+    const base = (plan?.entries.map((e) => p.designs[e.design.design_id]) ?? []).filter(current);
+    const replaced = new Set<string>();
+    for (const d of base) {
+      for (let id = d.parent_design_id; id && !replaced.has(id); id = p.designs[id]?.parent_design_id ?? null) replaced.add(id);
+    }
+    const seen = new Set(base.map((d) => d.design_id));
+    const others = p.design_order.map((id) => p.designs[id])
+      .filter((d): d is Candidate => current(d) && d.origin === "generated" && !seen.has(d.design_id) && !replaced.has(d.design_id));
+    return [...base, ...others].sort((a, b) => b.score.total - a.score.total);
+  }, [p, plan]);
   const [view, setView] = useState<"room" | "all">(plan ? "room" : "all");
   const showPlan = view === "room" && !!plan;
   const spots = new Map<string, Recommendation | null>(plan?.entries.map((e) => [e.design.design_id, e.best]) ?? []);

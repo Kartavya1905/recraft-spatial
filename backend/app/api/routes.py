@@ -351,8 +351,11 @@ def room_plan(pid: str, body: RoomPlanRequest, x_project_token: str | None = Hea
     if goal not in GOALS:
         raise ApiError(422, "UNKNOWN_GOAL", "Unknown design goal.")
     state.inventory = apply_safety(state.inventory)
+    if goal != state.goal:
+        # Keep the project's goal in step with the plan, so later restyles and redesigns score the same way.
+        state.goal = goal
+        svc.mark_plan_changed(state)
     ctx = svc.context(state)
-    ctx.goal = goal
     cands, rej = compile_designs(state.inventory, ctx, None, max_candidates=12)
     entries: list[RoomPlanEntry] = []
     redesign_budget = 3

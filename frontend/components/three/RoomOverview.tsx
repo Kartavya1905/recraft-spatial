@@ -83,7 +83,7 @@ function SurfaceNode({ p, highlight, children }: { p: Placed; highlight: boolean
           </mesh>
         </>
       )}
-      <Label text={s.name} position={[0, (s.surface_type === "wall" ? hf + H : hf) + 0.08, 0.05]} heightM={0.07} />
+      <Label text={s.name} position={[0, (s.surface_type === "wall" ? hf + H : hf) + 0.1, 0.05]} heightM={0.11} />
       {children}
     </group>
   );
@@ -110,7 +110,7 @@ export default function RoomOverview({ surfaces, spec, rec, height = 340 }: {
           Best spot: {rec.surface_name}
         </div>
       )}
-      <Canvas camera={{ position: [cx + dist * 0.45, ty + dist * 0.55, cz + dist], fov: 45, near: 0.02, far: 60 }} aria-label="3D overview of your room">
+      <Canvas key={focus?.s.surface_id ?? "room"} camera={{ position: [cx + dist * 0.45, ty + dist * 0.55, cz + dist], fov: 45, near: 0.02, far: 60 }} aria-label="3D overview of your room">
         <ambientLight intensity={0.7} />
         <directionalLight position={[2, 4, 3]} intensity={1.2} />
         <Grid args={[10, 10]} cellSize={0.5} sectionSize={1} cellColor="#d6cfbf" sectionColor="#c2b9a4" fadeDistance={14} infiniteGrid={false} />

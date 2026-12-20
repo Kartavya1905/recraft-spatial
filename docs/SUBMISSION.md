@@ -46,7 +46,7 @@ We kept seeing the same gap. A jar or a stack of cans is clearly reusable, but "
 - **Design engine:** a deterministic Python compiler with parametric recipes, material-area checks, an allocation invariant, a `recentre` step that fixes the spec frame, and a constraint-driven redesign loop.
 - **Rules:** municipal disposal rules are hand-transcribed from official pages, each with its source URL. Missing rules stay missing.
 - **Security:** per-project tokens (stored hashed, compared in constant time), rate and body limits, strict CSP and security headers, upload checks for type, magic bytes and polyglot files, and secret scanning before commit.
-- **Quality:** 56 pytest tests, 31 Vitest tests (geometry and room-scan math), 2 Playwright end-to-end runs against the production build (they fail on any CSP or console error), a 25-scenario design suite, a 4-case redesign suite, a 20-case disposal suite, and a vision evaluation on real TACO litter photos.
+- **Quality:** 57 pytest tests, 34 Vitest tests (geometry, placement limits and room-scan math), 2 Playwright end-to-end runs against the production build (they fail on any CSP or console error), a 25-scenario design suite, a 4-case redesign suite, a 20-case disposal suite, and a vision evaluation on real TACO litter photos.
 
 ## Challenges we ran into
 - **Honest vision numbers.** On 150 real TACO litter photos, zero-shot OWLv2 scores mAP@0.5 0.30. It detects bottles (AP 0.60) and cans (0.56) well, but labelled 17 of 34 glass bottles as plastic. Instead of hiding that, we turned it into a safety rule: material guesses must be confirmed.

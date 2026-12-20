@@ -38,7 +38,8 @@ export default function DesignViewer({ spec, height = 380, showDims = true }: {
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-white to-paper" style={{ height }}>
-      <Canvas shadows camera={{ position: [size * 1.6, size * 1.3, size * 1.9], fov: 40, near: 0.005, far: 50 }}
+      {/* The camera is set only when the canvas mounts, so remount it when the size changes (re-frames tall designs). */}
+      <Canvas key={size.toFixed(3)} shadows camera={{ position: [size * 1.6, size * 1.3, size * 1.9], fov: 40, near: 0.005, far: 50 }}
         aria-label={`3D model of ${spec.recipe_type}`}>
         <ambientLight intensity={0.6} />
         <directionalLight position={[1, 2, 1.5]} intensity={1.4} castShadow shadow-mapSize={[1024, 1024]} />

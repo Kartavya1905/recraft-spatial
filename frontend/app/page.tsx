@@ -1,10 +1,11 @@
 import Link from "next/link";
 
 const STEPS = [
-  { k: "Capture", d: "Photograph the waste you have. A pretrained open-vocabulary detector (OWLv2) finds each object." },
-  { k: "Inspect", d: "Correct labels, sizes and condition. A rule-based safety gate blocks batteries, chemicals and broken glass." },
-  { k: "Design", d: "The circular design compiler builds only what your materials allow, with an exact allocation table." },
-  { k: "Place", d: "Real 3D geometry is checked against your measured surface and redesigned if it does not fit." },
+  { k: "Capture", d: "Photograph the waste you have. A pretrained open-vocabulary detector (OWLv2) finds each object, and same-type objects are counted on one card." },
+  { k: "Inspect", d: "Correct labels, counts, sizes and condition. A rule-based safety gate blocks batteries, chemicals and broken glass." },
+  { k: "Room", d: "Turn around once with your phone (AR scan), take a 360° set of photos, or measure by hand. Walls, tables and shelves become measured spots." },
+  { k: "Design", d: "The circular design compiler builds only what your materials allow, including decorations like vase sets, a wall garden and lanterns." },
+  { k: "Place", d: "Each design gets its best spot in your room, checked in real 3D geometry and redesigned if it does not fit. Phones that support AR snap it in place." },
   { k: "Build", d: "Step-by-step instructions, tools and any extra supplies, listed honestly." },
   { k: "Sort", d: "Every leftover gets an end state, using official NYC or Jersey City rules with source links." },
 ];
@@ -30,7 +31,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="card overflow-hidden">
-          <div className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <div key={s.k} className="bg-card p-6">
                 <div className="flex items-center gap-3">
@@ -42,6 +43,10 @@ export default function Home() {
                 <p className="mt-3 text-sm leading-relaxed text-muted">{s.d}</p>
               </div>
             ))}
+            <Link href="/evaluation" className="flex flex-col justify-between bg-card p-6 hover:bg-paper">
+              <h2 className="font-semibold">Measured, not claimed</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted">See the live evaluation: scenario results, safety checks and real vision metrics →</p>
+            </Link>
           </div>
         </div>
       </section>

@@ -166,7 +166,7 @@ function ItemCard({ item, highlighted, onHover }: { item: Item; highlighted: boo
               disabled={!!busy || item.quantity >= 50} onClick={() => patch({ quantity: item.quantity + 1 }, "Updating count")}>+</button>
           </div>
         </div>
-        <label>
+        <label className="sm:col-span-2">
           <span className="label">Condition</span>
           <select className="input" value={item.condition} disabled={!!busy} aria-label={`${item.id} condition`}
             onChange={(e) => patch({ condition: e.target.value })}>
@@ -176,7 +176,7 @@ function ItemCard({ item, highlighted, onHover }: { item: Item; highlighted: boo
             <option value="damaged">Damaged</option>
           </select>
         </label>
-        <div className="sm:col-span-3">
+        <div className="sm:col-span-4">
           <DimsEditor key={JSON.stringify(item.dimensions_cm)} item={item} onSave={(d) => patch(d ? { dimensions_cm: d } : { clear_dimensions: true }, "Saving size")} />
           <SplitSize item={item} />
         </div>
@@ -266,7 +266,7 @@ export default function InspectStep() {
           <span className="chip bg-danger-soft text-danger">{counts.blocked} not for DIY reuse</span>
           {lastAnalysis?.source === "vision_model" && (
             <span className="chip bg-sky-soft text-ink/70">
-              {lastAnalysis.detections} detections{lastAnalysis.groups != null ? ` → ${lastAnalysis.groups} item types` : ""} · {lastAnalysis.model} · {lastAnalysis.inference_ms} ms
+              {lastAnalysis.detections} detections{lastAnalysis.groups != null ? ` → ${lastAnalysis.groups} ${lastAnalysis.groups === 1 ? "item type" : "item types"}` : ""} · {lastAnalysis.model} · {lastAnalysis.inference_ms} ms
             </span>
           )}
         </div>

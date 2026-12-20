@@ -8,6 +8,7 @@ import { selectedDesign, useStudio } from "@/lib/store";
 import { fmtCm } from "@/lib/units";
 import { Section, Spinner } from "@/components/ui";
 import type { Placement } from "@/components/three/RoomPreview";
+import { placementRange } from "@/lib/placement";
 import { useAct } from "./StudioApp";
 
 const RoomPreview = dynamic(() => import("@/components/three/RoomPreview"), {
@@ -101,6 +102,7 @@ export default function PlaceStep() {
   const wall = active?.surface_type === "wall";
   const mismatch = activeRec && !activeRec.compatible;
   const others = recs.filter((r) => r.fits && r !== best);
+  const range = active ? placementRange(design.spec, active, placement.rot) : null;
 
   return (
     <div className="space-y-6">
@@ -182,20 +184,24 @@ export default function PlaceStep() {
                   <RoomPreview spec={design.spec} surface={active} placement={placement} arAvailable={arState === "supported"} />
                   <div className="card grid gap-3 p-4 sm:grid-cols-3">
                     <label className="text-xs"><span className="label">Move left / right</span>
-                      <input type="range" className="w-full accent-leaf" min={-active.available_width_cm / 2} max={active.available_width_cm / 2} step={0.5}
+                      <input type="range" className="w-full accent-leaf" min={range!.x[0]} max={range!.x[1]} step={0.5}
                         value={placement.x} onChange={(e) => setPlacement({ ...placement, x: Number(e.target.value) })} aria-label="Move model left or right" /></label>
                     {wall ? (
                       <label className="text-xs"><span className="label">Height of centre: {Math.round(placement.y ?? 0)} cm</span>
-                        <input type="range" className="w-full accent-leaf" min={active.height_from_floor_cm ?? 0}
-                          max={(active.height_from_floor_cm ?? 0) + active.available_height_cm} step={1}
+                        <input type="range" className="w-full accent-leaf" min={range!.y[0]} max={range!.y[1]} step={0.5}
                           value={placement.y ?? 0} onChange={(e) => setPlacement({ ...placement, y: Number(e.target.value) })} aria-label="Move model up or down" /></label>
                     ) : (
                       <label className="text-xs"><span className="label">Move back / front</span>
-                        <input type="range" className="w-full accent-leaf" min={-active.available_depth_cm / 2} max={active.available_depth_cm / 2} step={0.5}
+                        <input type="range" className="w-full accent-leaf" min={range!.z[0]} max={range!.z[1]} step={0.5}
                           value={placement.z} onChange={(e) => setPlacement({ ...placement, z: Number(e.target.value) })} aria-label="Move model back or front" /></label>
                     )}
                     <div className="flex items-end gap-2">
-                      {!wall && <button className="btn-secondary flex-1" onClick={() => setPlacement({ ...placement, rot: placement.rot === 0 ? 90 : 0 })}>Rotate 90°</button>}
+                      {!wall && <button className="btn-secondary flex-1" onClick={() => {
+                        const rot = placement.rot === 0 ? 90 : 0;
+                        const r = placementRange(design.spec, active, rot);
+                        const clamp = (v: number, [lo, hi]: [number, number]) => Math.min(hi, Math.max(lo, v));
+                        setPlacement({ ...placement, rot, x: clamp(placement.x, r.x), z: clamp(placement.z, r.z) });
+                      }}>Rotate 90°</button>}
                       <button className="btn-ghost" onClick={() => setMoved(null)}>{activeRec?.fits ? "Back to best spot" : "Reset"}</button>
                     </div>
                   </div>
@@ -216,7 +222,7 @@ export default function PlaceStep() {
                     </p>
                   ))}
                   {evaluation.fits && (
-                    <p className="text-sm text-muted">Spare: {fmtCm(evaluation.margins_cm.width)} wide, {fmtCm(evaluation.margins_cm.depth)} {wall ? "of stick-out" : "deep"}, {fmtCm(evaluation.margins_cm.height)} above.</p>
+                    <p className="text-sm text-muted">Spare: {fmtCm(evaluation.margins_cm.width)} wide, {fmtCm(evaluation.margins_cm.depth)} {wall ? "of stick-out" : "deep"}, {fmtCm(evaluation.margins_cm.height)} {wall ? "of height to spare" : "above"}.</p>
                   )}
                   {evaluation.warnings.map((w) => <p key={w} className="text-xs text-amber">⚠ {w}</p>)}
                   {!evaluation.fits && (
