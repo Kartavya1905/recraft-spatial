@@ -1,12 +1,12 @@
 # Pending critical approvals (owner decision required)
 
-#1 is done (pushed 2026-12-19). The rest are still pending.
+#1-#3 are done (repo pushed 2026-12-19; backend and frontend deployed 2026-12-20, see `DEPLOYMENT.md`). #4 and #5 are still pending.
 
 | # | Action | Category | Why approval is needed | Safe alternative already done |
 |---|---|---|---|---|
 | 1 | **DONE:** repo `Kartavya1905/recraft-spatial` created by the owner; pushed | 3: publication | Publishing a repository | Local git commit with the noreply author; secret scan clean |
-| 2 | Deploy the backend to a Hugging Face Docker Space (free CPU) | 3: public app on your account | Public deployment using your account | `Dockerfile` + `docs/DEPLOYMENT.md` ready; runs locally |
-| 3 | Deploy the frontend to Vercel Hobby (free) | 3: public app on your account | Same | `next build` passes; CSP verified |
+| 2 | **DONE:** backend on a free Hugging Face ZeroGPU Space (Docker is now paid on free accounts) | 3: public app on your account | Public deployment using your account | `Dockerfile` + `docs/DEPLOYMENT.md` ready; runs locally |
+| 3 | **DONE:** frontend on Vercel Hobby (free), https://recraft-spatial.vercel.app | 3: public app on your account | Same | `next build` passes; CSP verified |
 | 4 | Upload the demo video to YouTube/Vimeo | 3: publication | Publishing the final video | Script in `docs/DEMO.md`; b-roll in `media/demo-broll.webm`; screenshots in `docs/screenshots/` |
 | 5 | Submit to Arbiter Hacks V1 (Theme Track) on Devpost by Dec 20, 9:00 PM PST | 3: final submission | Irreversible final submission | Full draft in `docs/SUBMISSION.md` (fill in the URLs first) |
 

@@ -16,11 +16,11 @@ The original gate plan (merged in pairs, wait for NEXT) was replaced on 2026-12-
 | M7 AR | PASS (desktop only) | model-viewer WebXR / Quick Look with labelled fallback; **not yet tested on a phone** |
 | M8 Full workflow | PASS | Playwright E2E 2/2 on the production build |
 | M9 Quality, security, evaluation | PASS | ruff, eslint, tsc, npm audit and pip-audit clean; `SECURITY.md`; secret scan clean |
-| M10 Deployment and demo | READY, not deployed | `Dockerfile`, `DEPLOYMENT.md`, `DEMO.md` script, b-roll, 10 screenshots; deployment needs approval |
+| M10 Deployment and demo | PASS (video pending) | Live: recraft-spatial.vercel.app + HF ZeroGPU Space; E2E 2/2 against production (`DEPLOYMENT.md`); video still to record |
 | M11 Devpost readiness | DRAFT READY | `SUBMISSION.md`; publishing and submitting need approval (`FINAL_APPROVALS.md`) |
 
 ## Open items for the owner
-- Repo pushed. Still to approve or do (`FINAL_APPROVALS.md`): backend, frontend, video, submission.
+- Repo pushed, app deployed. Still to do (`FINAL_APPROVALS.md`): video, submission.
 - Record the 2-3 minute video (`DEMO.md`).
 - If possible, test AR on an Android phone with ARCore and Chrome.
 - Confirm Devpost registration on the **Theme Track**.

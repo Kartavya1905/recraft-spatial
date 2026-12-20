@@ -5,7 +5,7 @@ Deadline: Dec 21, 2026 00:00 EST (Dec 20, 9:00 PM PST).
 
 Fill in before submitting:
 - Repository: https://github.com/Kartavya1905/recraft-spatial
-- Live app: `<Vercel URL>` (after approval #3) and API `<HF Space URL>` (after approval #2)
+- Live app: https://recraft-spatial.vercel.app (API: https://kartavya19-recraft-spatial-api.hf.space)
 - Video: `<YouTube or Vimeo URL>` (after approval #4)
 
 ---
@@ -40,7 +40,7 @@ We kept seeing the same gap. A jar or a stack of cans is clearly reusable, but "
 
 ## How we built it
 - **Frontend:** Next.js 16 (App Router), React 19, Tailwind 4, three.js with @react-three/fiber and drei, @google/model-viewer for AR, zustand, zod.
-- **Backend:** FastAPI, Pydantic 2, SQLAlchemy with SQLite, Pillow. OWLv2 (`google/owlv2-base-patch16-ensemble`) runs via transformers and PyTorch, on GPU locally or CPU in the Docker image.
+- **Backend:** FastAPI, Pydantic 2, SQLAlchemy with SQLite, Pillow. OWLv2 (`google/owlv2-base-patch16-ensemble`) runs via transformers and PyTorch, on GPU locally and on CPU in the hosted Hugging Face Space.
 - **Design engine:** a deterministic Python compiler with parametric recipes, material-area checks, an allocation invariant, a `recentre` step that fixes the spec frame, and a constraint-driven redesign loop.
 - **Rules:** municipal disposal rules are hand-transcribed from official pages, each with its source URL. Missing rules stay missing.
 - **Security:** per-project tokens (stored hashed, compared in constant time), rate and body limits, strict CSP and security headers, upload checks for type, magic bytes and polyglot files, and secret scanning before commit.

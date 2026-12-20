@@ -4,6 +4,8 @@ Turn household waste into buildable products that fit your actual room. Take a p
 
 Built for **Arbiter Hacks V1, Theme Track: Rethinking Waste**.
 
+**Live app:** https://recraft-spatial.vercel.app (the API runs on a free Hugging Face Space; the first request after it has been idle can take a minute).
+
 ![Designs](docs/screenshots/04-designs-3d.png)
 
 ## Measured results (see [docs/EVALUATION.md](docs/EVALUATION.md))
