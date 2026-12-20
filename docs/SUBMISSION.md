@@ -4,7 +4,7 @@ Status: **draft, not submitted.** Submitting needs the owner's approval (see `FI
 Deadline: Dec 21, 2026 00:00 EST (Dec 20, 9:00 PM PST).
 
 Fill in before submitting:
-- Repository: `https://github.com/Kartavya1905/recraft-spatial` (after approval #1)
+- Repository: https://github.com/Kartavya1905/recraft-spatial
 - Live app: `<Vercel URL>` (after approval #3) and API `<HF Space URL>` (after approval #2)
 - Video: `<YouTube or Vimeo URL>` (after approval #4)
 

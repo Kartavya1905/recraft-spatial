@@ -20,7 +20,7 @@ The original gate plan (merged in pairs, wait for NEXT) was replaced on 2026-12-
 | M11 Devpost readiness | DRAFT READY | `SUBMISSION.md`; publishing and submitting need approval (`FINAL_APPROVALS.md`) |
 
 ## Open items for the owner
-- Approve or perform the five actions in `FINAL_APPROVALS.md`: repo, backend, frontend, video, submission.
+- Repo pushed. Still to approve or do (`FINAL_APPROVALS.md`): backend, frontend, video, submission.
 - Record the 2-3 minute video (`DEMO.md`).
 - If possible, test AR on an Android phone with ARCore and Chrome.
 - Confirm Devpost registration on the **Theme Track**.
