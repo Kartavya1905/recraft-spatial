@@ -99,6 +99,7 @@ export default function RoomStep() {
       }
       const res = await api.roomPlan(s.projectId!, s.token!);
       s.setRoomPlan(res);
+      s.setCandidates(s.candidates, res.rejections);
       s.setProject(await api.getProject(s.projectId!, s.token!));
       s.setStep("design");
     });
@@ -110,8 +111,14 @@ export default function RoomStep() {
   return (
     <div className="space-y-6">
       <Section eyebrow="Step 3" title="Capture your room"
-        actions={<button className="btn-primary" onClick={plan} disabled={!!busy || draft.length === 0}>
-          Find the best decorations →</button>}>
+        actions={<div className="flex flex-wrap gap-2">
+          {draft.length === 0 && (
+            <button className="btn-secondary" onClick={() => s.setStep("design")} disabled={!!busy} data-testid="skip-room">
+              Skip: design without a room →</button>
+          )}
+          <button className="btn-primary" onClick={plan} disabled={!!busy || draft.length === 0}>
+            Find the best decorations →</button>
+        </div>}>
         <p className="max-w-3xl text-sm text-muted">
           Show ReCraft the space you want to decorate. It finds the walls, tables and shelves, then picks designs
           from your materials that fit them and the best spot for each.

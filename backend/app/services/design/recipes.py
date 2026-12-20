@@ -190,6 +190,8 @@ def pools(units: list[Unit]) -> dict[str, list[Unit]]:
         # Plastic bottles only: they are cut open on one side to hang as planters. Never glass.
         "hang": [u for u in units if u.label == "plastic_bottle" and cyl_ok(u, 5, 12, 18)],
         "lanterns": [u for u in units if u.label == "glass_jar" and cyl_ok(u, 5, 14, 7)],
+        # Plastic bottles only: cut down to a wide-mouth jar so roots have room. Never glass.
+        "prop": [u for u in units if u.label == "plastic_bottle" and cyl_ok(u, 5, 12, 15)],
     }
 
 
@@ -304,8 +306,8 @@ TIERS = (14.0, 11.0, 8.0)
 
 def _stat_grid(p: dict[str, list[Unit]]) -> list[dict]:
     out = []
-    for n in range(min(7, len(p["cups"])), 2, -1):
-        for arrangement in ("tiered_row", "cluster"):
+    for n in range(min(7, len(p["cups"])), 0, -1):
+        for arrangement in (("tiered_row", "cluster") if n >= 3 else ("tiered_row",)):
             out.append({"modules": n, "arrangement": arrangement})
     return out
 
@@ -328,6 +330,25 @@ def _stat_build(p: dict[str, list[Unit]], params: dict) -> Built:
     for i, (u, (x, z)) in enumerate(zip(cups, pos)):
         tier = TIERS[min(i * len(TIERS) // n, len(TIERS) - 1)]
         add_cylinder(pf, u, cup_height(u, tier), x, z, 0.0, "module", f"Module {i + 1} ({u.display_name})")
+    if n == 1:
+        u = cups[0]
+        h = cup_height(u, TIERS[0])
+        steps = [BuildStep(n=1, text=f"Wash and dry the {u.display_name.lower()}.")]
+        if u.label == "plastic_bottle":
+            steps.append(BuildStep(n=2, text=f"Mark a line {h:g} cm from the bottom with the ruler and cut around it "
+                                             "with scissors; recycle the cut-off top with plastics.",
+                                   caution="Pierce plastic carefully with scissors; adult supervision recommended."))
+            steps.append(BuildStep(n=3, text="Trim the cut rim until it is smooth to the touch.",
+                                   caution="Never leave a jagged plastic edge."))
+        elif u.label == "metal_can":
+            steps.append(BuildStep(n=2, text="Tape over the rim if it is not perfectly smooth.",
+                                   caution="Never use jagged rims."))
+        steps.append(BuildStep(n=len(steps) + 1, text="Put 2-3 cm of small stones or coins in the bottom so the light "
+                                                      "cup does not tip, then add pens and brushes."))
+        return Built(parts=pf.parts, units=cups, steps=steps, tools=["scissors", "ruler"], supplies={},
+                     safety_notes=["Lightweight cup; keep it away from table edges."],
+                     name=f"Single {u.display_name.lower()} pen cup",
+                     description=f"One {u.display_name.lower()} cut down to a {h:g} cm pen cup for a desk.")
     steps = [
         BuildStep(n=1, text="Wash and dry all containers."),
         BuildStep(n=2, text="Cut plastic bottles to tiered heights (14, 11 and 8 cm) so tall items sit at the back.",
@@ -479,7 +500,7 @@ DECOR_FINISHES = ("paint_sage", "twine", "natural")
 
 def _vase_grid(p: dict[str, list[Unit]]) -> list[dict]:
     out = []
-    for n in range(min(5, len(p["vases"])), 1, -1):
+    for n in range(min(5, len(p["vases"])), 0, -1):
         for layout in ("row", "cluster"):
             if layout == "cluster" and n < 3:
                 continue
@@ -519,16 +540,22 @@ def _vase_build(p: dict[str, list[Unit]], params: dict) -> Built:
                    material="glass" if u.material == "glass" else "plastic", open_top=True)
             x += w / 2 + gap
     glass = any(u.material == "glass" for u in vases)
-    steps = [
-        BuildStep(n=1, text="Soak the bottles/jars in warm soapy water and peel off the labels; dry completely."),
-        BuildStep(n=2, text="Arrange them with the tallest in the middle, 2 cm apart."),
-        BuildStep(n=3, text="Add dried stems, grasses or a single fresh flower with a little water."),
-    ]
+    plastic = any(u.material != "glass" for u in vases)
+    steps = [BuildStep(n=1, text="Soak in warm soapy water, peel off the label and dry completely.")]
+    if n > 1:
+        steps.append(BuildStep(n=2, text="Arrange them with the tallest in the middle, 2 cm apart."))
+    if plastic:
+        steps.append(BuildStep(n=len(steps) + 1, text="Pour in water to about a third of the height (or a few clean "
+                                                      "pebbles for dried stems) so the light plastic does not tip."))
+    steps.append(BuildStep(n=len(steps) + 1, text="Add dried stems, grasses or a single fresh flower."))
+    single = vases[0].display_name.lower()
     return Built(parts=pf.parts, units=vases, steps=steps, tools=[], supplies={},
                  safety_notes=(["Glass is used whole and uncut. Never cut or drill glass bottles."] if glass else [])
                  + ["Decorative only; keep fresh-flower water topped up and away from electronics."],
-                 name=f"{n}-piece bottle vase set" + (" (cluster)" if params["layout"] == "cluster" else ""),
-                 description=f"{n} cleaned bottles and jars turned into a matching set of bud vases.")
+                 name=(f"Single {single} bud vase" if n == 1 else
+                       f"{n}-piece bottle vase set" + (" (cluster)" if params["layout"] == "cluster" else "")),
+                 description=(f"One cleaned {single}, used whole with no cutting, as a bud vase." if n == 1 else
+                              f"{n} cleaned bottles and jars turned into a matching set of bud vases."))
 
 
 # 7. Hanging bottle wall garden --------------------------------------------------------------
@@ -638,6 +665,56 @@ def _lantern_build(p: dict[str, list[Unit]], params: dict) -> Built:
                  name=f"{n}-jar lantern set", description=f"{n} glass jars made into soft LED lanterns.")
 
 
+# 9. Water propagation jar ----------------------------------------------------------------------
+
+def _prop_grid(p: dict[str, list[Unit]]) -> list[dict]:
+    return [{"modules": n} for n in range(min(3, len(p["prop"])), 0, -1)]
+
+
+def _prop_build(p: dict[str, list[Unit]], params: dict) -> Built:
+    n = int(params["modules"])
+    if len(p["prop"]) < n:
+        raise Infeasible("NOT_ENOUGH_UNITS", f"Needs {n} plastic bottles at least 15 cm tall; {len(p['prop'])} eligible.")
+    jars = sorted(p["prop"], key=lambda u: (-(u.dims.diameter or 0), -u.dims.height, u.item_id, u.unit))[:n]
+    gap = 2.0
+    maxd = max(u.dims.diameter or 0 for u in jars)
+    pos, _ = grid_positions(n, 1, maxd + gap, maxd + gap)
+    pf = PartFactory()
+    cuts = []
+    for i, (u, (x, z)) in enumerate(zip(jars, pos)):
+        d = u.dims.diameter or 0
+        h = round(min(u.dims.height, max(10.0, min(16.0, u.dims.height * 0.6))), 1)
+        cuts.append(h)
+        add_cylinder(pf, u, h, x, z, 0.0, "jar", f"Jar {i + 1} ({u.display_name})")
+        w = round(h * 0.5, 2)
+        pf.add(name=f"Water {i + 1}", role="water", source_object_id=None, geometry_type="cylinder",
+               dimensions_cm={"diameter": round(d - 0.6, 2), "height": w}, position_cm=(x, round(w / 2 + 0.3, 3), z),
+               material="water")
+        pf.add(name=f"Cutting {i + 1} (placeholder size)", role="plant", source_object_id=None,
+               geometry_type="cylinder", dimensions_cm={"diameter": round(d * 0.5, 2), "height": 12.0},
+               position_cm=(x, round(h * 0.3 + 6.0, 3), z), material="plant")
+    cut_txt = ", ".join(f"{c:g}" for c in cuts)
+    steps = [
+        BuildStep(n=1, text="Wash the bottle" + ("s" if n > 1 else "") + " and peel off the label."),
+        BuildStep(n=2, text=f"Mark a line {cut_txt} cm from the bottom with the ruler and cut around it with "
+                            "scissors; recycle the cut-off top with plastics.",
+                  caution="Pierce plastic carefully with scissors; adult supervision recommended."),
+        BuildStep(n=3, text="Trim the cut rim until it is smooth to the touch.", caution="Never leave a jagged edge."),
+        BuildStep(n=4, text="Fill with tap water to half the height and stand a cutting in it with one or two leaf "
+                            "nodes under water and no leaves below the water line."),
+        BuildStep(n=5, text="Keep it in bright, indirect light and change the water every week; pot it up once "
+                            "the roots are 3-5 cm long."),
+    ]
+    return Built(parts=pf.parts, units=jars, steps=steps, tools=["scissors", "ruler"], supplies={},
+                 extra_needed={"plant_cutting": "A houseplant cutting, e.g. pothos or tradescantia"},
+                 safety_notes=["Change the water weekly so it does not go stagnant or breed mosquitoes.",
+                               "Place on a waterproof surface away from electronics.",
+                               "For ornamental cuttings; not a drinking-water container."],
+                 name=("Bottle water propagation jar" if n == 1 else f"{n}-jar water propagation set"),
+                 description=f"{n} plastic bottle{'s' if n > 1 else ''} cut down to wide-mouth jar"
+                             f"{'s' if n > 1 else ''} for rooting plant cuttings in water.")
+
+
 RECIPES: dict[str, Recipe] = {r.type: r for r in [
     Recipe("desk_organizer", "Cardboard desk organizer",
            "Cardboard tray with upcycled can/bottle/tube cups.", "Holds pens, scissors and brushes on a desk.",
@@ -679,4 +756,9 @@ RECIPES: dict[str, Recipe] = {r.type: r for r in [
            {"organize_desk": 0.1, "decorate_bedroom": 1.0, "plant_holder": 0.0, "organize_kitchen": 0.3,
             "storage_box": 0.0, "surprise": 0.7, "decorate_room": 0.95}, ("table", "shelf"), True, _lantern_grid,
            _lantern_build, decorative=True),
+    Recipe("propagation_jar", "Water propagation jar",
+           "Plastic bottles cut down to wide-mouth jars for rooting cuttings.", "Roots houseplant cuttings in water.",
+           {"organize_desk": 0.2, "decorate_bedroom": 0.6, "plant_holder": 0.95, "organize_kitchen": 0.4,
+            "storage_box": 0.0, "surprise": 0.7, "decorate_room": 0.5}, ("table", "desk", "shelf"), True, _prop_grid,
+           _prop_build),
 ]}

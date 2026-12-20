@@ -19,6 +19,7 @@ const COLORS: Record<Part["material"], number> = {
   twine: 0xc8a96e,
   cord: 0x8a6f4d,
   led: 0xffd27a,
+  water: 0x7fb8d9,
 };
 
 export function makeMaterial(kind: Part["material"], colorHex?: string | null): THREE.Material {
@@ -36,6 +37,8 @@ export function makeMaterial(kind: Part["material"], colorHex?: string | null): 
         side: THREE.DoubleSide });
     case "metal":
       return new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0.85, side: THREE.DoubleSide });
+    case "water":
+      return new THREE.MeshPhysicalMaterial({ color, roughness: 0.1, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
     case "plant":
       return new THREE.MeshStandardMaterial({ color, roughness: 0.8 });
     default:

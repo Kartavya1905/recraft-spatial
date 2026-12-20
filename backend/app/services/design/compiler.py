@@ -37,14 +37,49 @@ class DesignContext:
 
 # ----------------------------------------------------------------------------- inventory -> units
 
+# What the user still has to confirm for an item, as (reason code, instruction), from its safety flags.
+TODO_FROM_FLAG = {
+    "UNKNOWN_MATERIAL": ("MATERIAL_UNCONFIRMED", "Choose what it is made of."),
+    "MATERIAL_UNCONFIRMED": ("MATERIAL_UNCONFIRMED", "Confirm the material."),
+    "LOW_CONFIDENCE": ("MATERIAL_UNCONFIRMED", "Confirm the detection."),
+    "CONDITION_UNCONFIRMED": ("CONDITION_UNCONFIRMED", "Confirm it is clean and undamaged."),
+    "NEEDS_CLEANING": ("CONDITION_UNCONFIRMED", "Clean and dry it, then set its condition to clean."),
+    "DAMAGED": ("CONDITION_UNCONFIRMED", "Confirm it is still structurally usable."),
+    "CAN_EDGES": ("EDGES_UNCONFIRMED", "Confirm the rims are smooth or taped."),
+    "SHARP_EDGES": ("EDGES_UNCONFIRMED", "Smooth or tape the sharp edges, then untick sharp edges."),
+}
+
+
+def item_todo(it: InventoryItem) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    for f in it.safety_flags:
+        t = TODO_FROM_FLAG.get(f.code)
+        if t and t not in out:
+            out.append(t)
+    if it.dimensions_cm is None:
+        out.append(("DIMENSIONS_MISSING", "Confirm its size."))
+    return out or [("ITEM_NOT_CONFIRMED", "Confirm it in the Inspect step.")]
+
+
 def expand_units(inventory: list[InventoryItem]) -> tuple[list[Unit], list[Rejection]]:
     units, notes = [], []
     for it in inventory:
+        if it.reuse_status == "blocked":
+            if any(f.severity == "block" for f in it.safety_flags):
+                why = next(f.message for f in it.safety_flags if f.severity == "block")
+                notes.append(Rejection(recipe_type="*", reason_code="UNSAFE_ITEM",
+                                       message=f"{it.display_name} ({it.id}) cannot be reused safely: {why}"))
+            continue
         if it.reuse_status != "eligible":
+            todo = item_todo(it)
+            notes.append(Rejection(recipe_type="*", reason_code=todo[0][0],
+                                   message=f"{it.display_name} ({it.id}) is not confirmed yet, so it was not used. "
+                                           + " ".join(m for _, m in todo)))
             continue
         if it.dimensions_cm is None:
             notes.append(Rejection(recipe_type="*", reason_code="DIMENSIONS_MISSING",
-                                   message=f"{it.display_name} ({it.id}) has no confirmed size, so it was not used."))
+                                   message=f"{it.display_name} ({it.id}) has no confirmed size, so it was not used. "
+                                           "Enter its size or accept the approximate typical size."))
             continue
         for k in range(it.quantity):
             units.append(Unit(it.id, k, it.label, it.display_name, it.material.value, it.dimensions_cm,
@@ -240,6 +275,11 @@ def compile_designs(inventory: list[InventoryItem], ctx: DesignContext, constrai
                     max_candidates: int = 6, recipe_types: list[str] | None = None
                     ) -> tuple[list[DesignCandidate], list[Rejection]]:
     units, notes = expand_units(inventory)
+    if not units:
+        # Nothing is ready: say what to confirm instead of listing every recipe as "no materials".
+        msg = ("No item is ready to use yet. Confirm at least one item in the Inspect step (material, clean and "
+               "undamaged, size)." if inventory else "Your inventory is empty. Add or photograph an item first.")
+        return [], [Rejection(recipe_type="*", reason_code="NO_USABLE_ITEMS", message=msg), *notes]
     unit_pools = pools(units)
     candidates: list[DesignCandidate] = []
     rejections: list[Rejection] = list(notes)

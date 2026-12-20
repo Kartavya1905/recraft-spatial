@@ -17,7 +17,7 @@ SPEC_VERSION = "1.0"
 
 GeometryType = Literal["box", "cylinder"]
 RenderMaterial = Literal["cardboard", "plastic", "glass", "metal", "paper", "soil", "plant",
-                         "paint", "twine", "cord", "led"]
+                         "paint", "twine", "cord", "led", "water"]
 Mount = Literal["surface", "wall"]
 SurfaceType = Literal["desk", "shelf", "table", "floor", "drawer", "wall"]
 DimensionKey = Literal["width", "depth", "height", "elevation"]

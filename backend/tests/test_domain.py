@@ -135,8 +135,7 @@ def test_compiler_never_uses_unsafe_or_unconfirmed_items():
 def test_missing_supplies_are_labelled_not_zero_buy():
     inv = apply_safety([item(1, "plastic_bottle", dims=CYL(6.5, 22))])
     cands, _ = compile_designs(inv, DesignContext(goal="plant_holder", supplies=set()))
-    top = cands[0]
-    assert top.recipe_type == "planter"
+    top = next(c for c in cands if c.recipe_type == "planter")
     assert not top.zero_buy
     assert {a.key for a in top.additional_materials if not a.owned} >= {"potting_soil", "plant_cutting"}
 

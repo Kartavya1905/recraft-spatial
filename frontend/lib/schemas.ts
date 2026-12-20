@@ -54,7 +54,7 @@ export const PartZ = z.object({
   dimensions_cm: z.record(z.string(), z.number()),
   position_cm: z.tuple([z.number(), z.number(), z.number()]),
   rotation_deg: z.tuple([z.number(), z.number(), z.number()]),
-  material: z.enum(["cardboard", "plastic", "glass", "metal", "paper", "soil", "plant", "paint", "twine", "cord", "led"]),
+  material: z.enum(["cardboard", "plastic", "glass", "metal", "paper", "soil", "plant", "paint", "twine", "cord", "led", "water"]),
   color_hex: z.string().nullable().optional(),
   open_top: z.boolean(),
 });

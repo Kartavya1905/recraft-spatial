@@ -52,7 +52,7 @@ export default function BuildStep() {
           <div className="card space-y-3 p-4">
             <h3 className="text-sm font-semibold">Finished it?</h3>
             {confirmed ? (
-              <p className="text-sm text-leaf">✓ Build confirmed on {new Date(confirmed.confirmed_at).toLocaleString()}: {confirmed.units_reused} items reused. Only builds you confirm count as reuse.</p>
+              <p className="text-sm text-leaf">✓ Build confirmed on {new Date(confirmed.confirmed_at).toLocaleString()}: {confirmed.units_reused} {confirmed.units_reused === 1 ? "item" : "items"} reused. Only builds you confirm count as reuse.</p>
             ) : (
               <>
                 <textarea className="input" maxLength={280} rows={2} placeholder="Optional note (e.g. used blue paint)" value={note} onChange={(e) => setNote(e.target.value)} />

@@ -24,13 +24,13 @@ We measure success per project, with data the app already records:
 - **Reuse rate:** units reused ÷ usable units detected.
 - **Zero-buy rate:** designs that need no new supplies.
 - **Correct-disposal rate:** leftover units routed to the right stream, checked against official rules. On our 20-case test set the result is 20/20.
-- **Safety:** blocked items never appear in a design. Across 68 generated designs we found 0 violations.
+- **Safety:** blocked items never appear in a design. Across 74 generated designs we found 0 violations.
 
 ## Inspiration
 We kept seeing the same gap. A jar or a stack of cans is clearly reusable, but "make a pencil holder" doesn't say *which* items, *how many*, whether it's safe to cut, or whether it will fit on the shelf you have. We wanted a tool that treats reuse as an engineering problem: real inventory, real dimensions, real constraints, and an honest answer when the answer is no.
 
 ## What it does
-1. **Detect:** take or upload a photo. OWLv2 (open-vocabulary detection) finds items and draws a box around each one. Twenty cans become one "Metal can × 20" card; change the count with +/- or split off the ones with a different size. You confirm or correct the label, material, condition and size. A detection never enters a design until you confirm it.
+1. **Detect:** take or upload a photo. OWLv2 (open-vocabulary detection) finds items and draws a box around each one. Twenty cans become one "Metal can × 20" card; change the count with +/- or split off the ones with a different size. You confirm or correct the label, material, condition and size. One tap confirms the material and that it is clean and undamaged. Accepting a typical size is a separate tap, labelled approximate. A detection never enters a design until you confirm it. If something is still missing, the card and the Design step say exactly what.
 2. **Safety gate:** deterministic rules block batteries, aerosols, chemicals, broken glass, sharp lids, moldy or food-soiled items. They also ask you to confirm any material the detector only guessed. (Our evaluation showed it often calls glass bottles plastic, and glass must never be cut.)
 3. **Circular Design Compiler:** generates candidate products (desk organizers, jar storage sets, stationery holders, planters, shelf inserts) using only your confirmed items. Each design comes with an allocation table: available = allocated + remaining, for every item. It says "zero-buy" only when no new supplies are needed.
 4. **Parametric 3D:** every design is a DesignSpec sized in real centimetres and rendered in three.js. A built-in check confirms that the geometry matches the spec.
@@ -46,7 +46,7 @@ We kept seeing the same gap. A jar or a stack of cans is clearly reusable, but "
 - **Design engine:** a deterministic Python compiler with parametric recipes, material-area checks, an allocation invariant, a `recentre` step that fixes the spec frame, and a constraint-driven redesign loop.
 - **Rules:** municipal disposal rules are hand-transcribed from official pages, each with its source URL. Missing rules stay missing.
 - **Security:** per-project tokens (stored hashed, compared in constant time), rate and body limits, strict CSP and security headers, upload checks for type, magic bytes and polyglot files, and secret scanning before commit.
-- **Quality:** 68 pytest tests, 66 Vitest tests (geometry, placement limits, room-scan math, WebXR capability detection, anchors, depth sampling and session cleanup with mocks), 2 Playwright end-to-end runs against the production build (they fail on any CSP or console error), a 25-scenario design suite, a 4-case redesign suite, a 20-case disposal suite, and a vision evaluation on real TACO litter photos.
+- **Quality:** 78 pytest tests, 74 Vitest tests (geometry, placement limits, room-scan math, WebXR capability detection, anchors, depth sampling and session cleanup with mocks, item readiness, WebGL detection), 4 Playwright end-to-end runs against the production build, including a phone-size touch run from one photographed bottle to a 3D design and a no-WebGL fallback (they fail on any CSP or console error), a 25-scenario design suite, a 4-case redesign suite, a 20-case disposal suite, and a vision evaluation on real TACO litter photos.
 
 ## Challenges we ran into
 - **Honest vision numbers.** On 150 real TACO litter photos, zero-shot OWLv2 scores mAP@0.5 0.30. It detects bottles (AP 0.60) and cans (0.56) well, but labelled 17 of 34 glass bottles as plastic. Instead of hiding that, we turned it into a safety rule: material guesses must be confirmed.
@@ -56,7 +56,7 @@ We kept seeing the same gap. A jar or a stack of cans is clearly reusable, but "
 - **CSP vs WebAssembly.** The strict policy blocked a WebAssembly module used by the AR viewer. The end-to-end console check caught it, and we allowed only `wasm-unsafe-eval`.
 
 ## Accomplishments that we're proud of
-- 68 of 68 generated designs pass an independent validator, with 0 material, safety, fit or geometry violations.
+- 74 of 74 generated designs pass an independent validator, with 0 material, safety, fit or geometry violations.
 - Adaptive redesign works: 4/4 cases, including an honest "no feasible design".
 - The waste plan never invents a rule: 20/20 disposal cases, including "Local guidance unavailable" where Jersey City publishes nothing.
 - Everything runs on free and open tools: open model weights, local inference, free hosting tiers.

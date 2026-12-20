@@ -103,6 +103,6 @@ Also: Room → AR room scan → turn slowly → Review → confirm types → Add
 ```
 cd backend && .venv/Scripts/python.exe -m uvicorn app.main:app --port 8600
 cd frontend && npm run dev            # http://localhost:3600 (AR needs HTTPS on a phone: use the deployed site)
-cd backend && .venv/Scripts/python.exe -m pytest -q      # 68
-cd frontend && npx vitest run                             # 66
+cd backend && .venv/Scripts/python.exe -m pytest -q      # 78
+cd frontend && npx vitest run                             # 74
 ```

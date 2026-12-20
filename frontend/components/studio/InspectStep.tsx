@@ -6,6 +6,7 @@ import type { Dimensions, Item } from "@/lib/schemas";
 import { useStudio } from "@/lib/store";
 import { ProvChip, Section, StatusChip } from "@/components/ui";
 import { useAct } from "./StudioApp";
+import { canQuickConfirm, isReady, quickConfirmFields, quickConfirmLabel, unlockMessage } from "@/lib/readiness";
 
 const FLAGS: { key: string; label: string; only?: string }[] = [
   { key: "smooth_edges", label: "Edges smooth / taped", only: "metal" },
@@ -43,12 +44,16 @@ function DimsEditor({ item, onSave }: { item: Item; onSave: (d: Dimensions | nul
         ))}
         <button className="btn-secondary px-3 py-2" disabled={!valid} onClick={save}>Save size</button>
         {typical && !item.dimensions_cm && (
-          <button className="btn-ghost px-2 py-2 text-xs" onClick={() => onSave(typical)}
+          <button className="btn-ghost min-h-11 px-2 py-2 text-xs" onClick={() => onSave(typical)} data-testid={`typical-${item.id}`}
             title="Accept a typical size for this item type (you confirm it)">
-            Use typical ({typical.shape === "cylinder" ? `Ø${typical.diameter}×${typical.height}` : `${typical.width}×${typical.depth}×${typical.height}`})
+            Accept approximate size ({typical.shape === "cylinder" ? `Ø${typical.diameter} × ${typical.height}` : `${typical.width} × ${typical.depth} × ${typical.height}`} cm)
           </button>
         )}
       </div>
+      {typical && !item.dimensions_cm && (
+        <p className="mt-1 text-[11px] text-muted">The approximate size is a typical one for this kind of item, not a measurement
+          of yours. Measure yours if you can; designs are built to the size you confirm.</p>
+      )}
     </div>
   );
 }
@@ -140,6 +145,19 @@ function ItemCard({ item, highlighted, onHover }: { item: Item; highlighted: boo
         </div>
         <StatusChip status={item.reuse_status} />
       </div>
+
+      {!isReady(item) && unlockMessage(item) && (
+        <div className={`mt-3 rounded-xl border p-3 text-sm ${item.reuse_status === "blocked" ? "border-danger/40 bg-danger-soft text-danger" : "border-amber/40 bg-amber-soft"}`}
+          data-testid={`unlock-${item.id}`}>
+          <p>{unlockMessage(item)}</p>
+          {canQuickConfirm(item) && (
+            <button className="btn-primary mt-2 min-h-11 w-full text-sm sm:w-auto" disabled={!!busy} data-testid={`quick-confirm-${item.id}`}
+              onClick={() => patch(quickConfirmFields(item), "Confirming")}>
+              {quickConfirmLabel(item)}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
         <label className="sm:col-span-2">
@@ -253,7 +271,7 @@ export default function InspectStep() {
   const boxes = items.filter((i) => i.bbox && i.source === "vision_model");
   const counts = { eligible: 0, requires_confirmation: 0, blocked: 0 } as Record<string, number>;
   items.forEach((i) => (counts[i.reuse_status] += i.quantity));
-  const ready = items.filter((i) => i.reuse_status === "eligible" && i.dimensions_cm).length;
+  const ready = items.filter(isReady).length;
 
   return (
     <div className="space-y-6">
@@ -271,7 +289,8 @@ export default function InspectStep() {
           )}
         </div>
         {ready === 0 && items.length > 0 && (
-          <p className="text-sm text-amber">Confirm at least one item: set its condition to clean, confirm its size, and (for cans) confirm the rims are smooth.</p>
+          <p className="text-sm text-amber">Confirm at least one item to unlock designs: what it is made of, that it is clean
+            and undamaged, and its size. Each card below says what is still missing.</p>
         )}
       </Section>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import type { Candidate, Recommendation } from "@/lib/schemas";
 import { useStudio } from "@/lib/store";
@@ -9,6 +9,7 @@ import { exportGlb } from "@/lib/geometry";
 import { fmtCm } from "@/lib/units";
 import { Section, Spinner } from "@/components/ui";
 import { useAct } from "./StudioApp";
+import { blockers, isReady } from "@/lib/readiness";
 
 const DesignViewer = dynamic(() => import("@/components/three/DesignViewer"), {
   ssr: false, loading: () => <div className="flex h-[380px] items-center justify-center"><Spinner label="Loading 3D" /></div>,
@@ -79,6 +80,16 @@ export default function DesignStep() {
   const [previewId, setPreviewId] = useState<string | null>(p.selected_design_id ?? null);
   const preview = candidates.find((c) => c.design_id === previewId) ?? candidates[0] ?? null;
   const stale = Object.values(p.designs).some((d) => d.status === "stale") && candidates.length === 0;
+  const readyCount = p.inventory.filter(isReady).length;
+  // On a phone the results render below the goal and tool pickers: bring them into view after each run.
+  const [jump, setJump] = useState(0);
+  useEffect(() => {
+    if (jump) document.getElementById("design-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [jump]);
+  const waiting = blockers(p.inventory);
+  // Item-level reasons (an item left out) first: they say what the user can fix.
+  const reasons = [...s.rejections].sort((a, b) => Number(b.recipe_type === "*") - Number(a.recipe_type === "*"));
+  const itemReasons = reasons.filter((r) => r.recipe_type === "*");
 
   const saveCtx = (body: Parameters<typeof api.putContext>[2]) =>
     act("Saving preferences", async () => s.setProject(await api.putContext(s.projectId!, s.token!, body)));
@@ -88,9 +99,11 @@ export default function DesignStep() {
     act("Finding the best decorations for your room", async () => {
       const res = await api.roomPlan(s.projectId!, s.token!);
       s.setRoomPlan(res);
+      s.setCandidates(s.candidates, res.rejections);
       s.setProject(await api.getProject(s.projectId!, s.token!));
       setView("room");
       setPreviewId(res.entries[0]?.design.design_id ?? null);
+      setJump((j) => j + 1);
     });
 
   const restyle = (c: Candidate, finish: string) =>
@@ -112,6 +125,7 @@ export default function DesignStep() {
       setView("all");
       s.setProject(await api.getProject(s.projectId!, s.token!));
       setPreviewId(res.candidates[0]?.design_id ?? null);
+      setJump((j) => j + 1);
     });
 
   const choose = (c: Candidate) =>
@@ -179,6 +193,25 @@ export default function DesignStep() {
         {stale && <p className="text-sm text-amber">Your inventory or preferences changed. Previous designs are out of date; generate again.</p>}
       </Section>
 
+      <div id="design-results" className="scroll-mt-20" aria-hidden />
+      {readyCount === 0 && (
+        <div className="card border-amber/40 bg-amber-soft p-5 text-sm" data-testid="not-ready">
+          <p className="font-semibold">{p.inventory.length ? "No item is ready for designs yet." : "Your inventory is empty."}</p>
+          {waiting.length > 0 ? (
+            <ul className="mt-2 space-y-1">{waiting.map((w) => <li key={w.id}>• {w.text}</li>)}</ul>
+          ) : (
+            <p className="mt-1">Photograph your waste or add an item first.</p>
+          )}
+          <button className="btn-primary mt-3 min-h-11" onClick={() => s.setStep(p.inventory.length ? "inspect" : "capture")}>
+            {p.inventory.length ? "Confirm items in Inspect" : "Go to Capture"}
+          </button>
+        </div>
+      )}
+      {readyCount > 0 && waiting.length > 0 && candidates.length > 0 && (
+        <p className="text-xs text-muted">{waiting.length} other {waiting.length === 1 ? "item is" : "items are"} not used yet
+          because {waiting.length === 1 ? "it is" : "they are"} not confirmed. See Inspect.</p>
+      )}
+
       {candidates.length > 0 && preview && (
         <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
           <div className="space-y-3">
@@ -198,7 +231,7 @@ export default function DesignStep() {
                 <p className="mt-1 text-sm text-muted">{c.description}</p>
                 <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
                   <span className="chip bg-paper text-ink">{fmtCm(c.spec.dimensions_cm.width)} × {fmtCm(c.spec.dimensions_cm.depth)} × {fmtCm(c.spec.dimensions_cm.height)}</span>
-                  <span className="chip bg-leaf-soft text-leaf">{c.allocation.reduce((a, r) => a + r.allocated_quantity, 0)} items reused</span>
+                  <span className="chip bg-leaf-soft text-leaf">{((n) => `${n} ${n === 1 ? "item" : "items"} reused`)(c.allocation.reduce((a, r) => a + r.allocated_quantity, 0))}</span>
                   {c.zero_buy ? <span className="chip bg-leaf-soft text-leaf">Zero-buy</span>
                     : <span className="chip bg-amber-soft text-amber">Needs: {c.additional_materials.filter((m) => !m.owned).map((m) => m.name).join(", ")}</span>}
                 </div>
@@ -251,20 +284,42 @@ export default function DesignStep() {
         </div>
       )}
 
-      {s.rejections.length > 0 && (
-        <details className="card p-4">
-          <summary className="cursor-pointer text-sm font-medium">Why other designs were rejected ({s.rejections.length})</summary>
+      {candidates.length === 0 && !busy && s.rejections.length > 0 && (
+        <div className="card border-danger/30 p-5 text-sm" data-testid="no-designs">
+          <p className="font-semibold">No design could be built{showPlan ? " for your room" : ""}. Here is why:</p>
+          {itemReasons.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {itemReasons.map((r, i) => <li key={i}>• {r.message} <span className="font-mono text-[10px] text-muted">{r.reason_code}</span></li>)}
+            </ul>
+          )}
+          {reasons.some((r) => r.reason_code === "MISSING_TOOL") && (
+            <p className="mt-2">Some designs need a tool you have not ticked above (for example scissors).</p>
+          )}
+          {reasons.some((r) => r.reason_code === "SPATIAL_FIT") && (
+            <p className="mt-2">Some designs are too large for the chosen surface.</p>
+          )}
+        </div>
+      )}
+      {s.rejections.length > itemReasons.length && (
+        <details className="card p-4" open={candidates.length === 0}>
+          <summary className="cursor-pointer text-sm font-medium">
+            {candidates.length ? "Why other designs were rejected" : "Every design idea and why it could not be built"} ({s.rejections.length - itemReasons.length})
+          </summary>
           <ul className="mt-3 space-y-1 text-sm text-muted">
-            {s.rejections.map((r, i) => (
+            {reasons.filter((r) => r.recipe_type !== "*").map((r, i) => (
               <li key={i}><span className="font-mono text-xs">{r.reason_code}</span> · {r.message}</li>
             ))}
           </ul>
         </details>
       )}
-      {candidates.length === 0 && !busy && (
+      {candidates.length > 0 && itemReasons.length > 0 && (
+        <ul className="space-y-1 text-xs text-muted">
+          {itemReasons.map((r, i) => <li key={i}>ℹ {r.message}</li>)}
+        </ul>
+      )}
+      {candidates.length === 0 && !busy && s.rejections.length === 0 && readyCount > 0 && (
         <div className="card p-6 text-sm text-muted">
-          Press <strong>Generate designs</strong>. Only items marked <em>Reusable</em> with a confirmed size are used.
-          {s.rejections.length > 0 && " Nothing could be built from the current inventory; see the reasons below."}
+          Press <strong>Generate all designs</strong>. Only items marked <em>Reusable</em> with a confirmed size are used.
         </div>
       )}
     </div>

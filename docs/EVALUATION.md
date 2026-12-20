@@ -4,7 +4,7 @@ Every number here comes from code in this repository. You can reproduce it:
 
 ```bash
 cd backend
-.venv/Scripts/python.exe -m pytest -q                           # 68 unit + API tests
+.venv/Scripts/python.exe -m pytest -q                           # 78 unit + API tests
 cd .. && backend/.venv/Scripts/python.exe scripts/evaluation/eval_vision.py --n 150   # vision metrics
 # design / redesign / disposal suites run live at GET /api/v1/evaluation/summary and on /evaluation
 ```
@@ -16,16 +16,32 @@ cd .. && backend/.venv/Scripts/python.exe scripts/evaluation/eval_vision.py --n 
 | Metric | Result |
 |---|---|
 | Scenarios passing their expectations | **25 / 25** |
-| Designs generated | 68 |
-| Designs that pass independent validation | **68 / 68 (100%)** |
+| Designs generated | 74 |
+| Designs that pass independent validation | **74 / 74 (100%)** |
 | Material-quantity violations | 0 |
 | Safety violations (blocked item used) | 0 |
 | Spatial violations (design exceeds the constraint) | 0 |
 | Spec / geometry mismatches | 0 |
-| Zero-buy designs | 43 / 68 |
+| Zero-buy designs | 46 / 74 |
 | Items stopped by the safety gate | 19 |
 
 Negative cases behave correctly. A battery-only inventory, broken glass, unconfirmed detections, dirty items, missing sizes, unknown materials, and soft plastic plus food all give **zero designs**, each with explicit rejection reasons. The app never forces a design.
+
+### One plastic bottle (regression, 2026-12-20)
+
+A user photographed one plastic bottle and got no design. Reproduced on the live site and API with real one-bottle TACO photos:
+
+- Detection was fine: one `plastic_bottle`, `requires_confirmation` (material and condition unconfirmed, no size).
+- **Root cause 1:** "Confirm detection" confirms the label and material but not the condition, and the size is a separate control. A bottle that looked confirmed was still `requires_confirmation`. The step bar still let the user reach Design, where the compiler skipped the item silently. The screen then listed 8 misleading "no eligible materials" reasons.
+- **Root cause 2:** every design a single bottle could make involved cutting (the 1-pot planter). With scissors unticked, one clean bottle had no design at all.
+
+Fix:
+- The compiler now names each unused item and what it still needs (`CONDITION_UNCONFIRMED`, `MATERIAL_UNCONFIRMED`, `DIMENSIONS_MISSING`, `UNSAFE_ITEM`, `NO_USABLE_ITEMS`).
+- Inspect has a one-tap "Yes: it is plastic, clean and undamaged" confirmation. Accepting the size is still a separate, explicit tap labelled approximate.
+- Design shows the blockers and reasons instead of a blank screen.
+- Three single-bottle options now go through the same compiler: a zero-cut bud vase, a pen cup and a water propagation jar.
+
+One confirmed 6.5 × 22 cm bottle now gives 5 designs for every goal: the bud vase (two finishes), pen cup, propagation jar and planter. With no tools ticked it still gives the zero-cut bud vase. `backend/tests/test_single_bottle.py` (10 tests) and `frontend/tests/e2e/single-bottle-mobile.spec.ts` (375 × 812 touch viewport) lock this in.
 
 ## 2. Adaptive redesign (4 cases)
 
