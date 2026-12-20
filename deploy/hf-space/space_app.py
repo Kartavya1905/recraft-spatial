@@ -18,7 +18,7 @@ from pathlib import Path
 import spaces  # must be imported before torch on ZeroGPU
 
 REPO = "Kartavya1905/recraft-spatial"
-REF = "4da12d312fd876e05e6857526aaf57351b7b96d5"
+REF = "977aea3ce26b144aa653b938760bb3b612622f1e"
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "src"
 
